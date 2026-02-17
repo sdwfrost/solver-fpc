@@ -1,0 +1,49 @@
+{************************************************************************}
+{**                                                                    **}
+{**                              LAKE2.DEF                             **}
+{**                                                                    **}
+{**            Model definition file for lake pollution model          **}
+{**                    dP/dt = (Rp/V)Pr-((Rp+Ru)/V)P                             **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 1/1/92     **}
+{**                                                                    **}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  {no history to initialise - do nothing}
+END;
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+BEGIN  Initial_State[1]:=0.0;
+END;
+
+
+
+
+PROCEDURE Get_Gradient( VAR Gradient:SVEC; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR P_lake,P_river, dP_lake_dt, Rp,Ru,V:DOUBLE;
+
+BEGIN  P_lake:=State[1];  
+       Rp:=Coeffs[1];  Ru:=Coeffs[2];  V:=Coeffs[3]; P_river:=Coeffs[4];
+       dP_lake_dt:=(Rp/V)*P_river - ((Rp+Ru)/V)*P_lake;
+       Gradient[1]:=dP_lake_dt;
+END;
+
+
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR P_lake:DOUBLE;
+
+BEGIN P_lake:=State[1];
+      WITH memo DO
+      BEGIN opt[1]:=P_lake;
+            plt[1]:=P_lake;
+            his[1]:=0.0;         {this doesnt do anything in the model  }
+                                 {but it avoids an uninitialied variable}  
+      END;
+END;

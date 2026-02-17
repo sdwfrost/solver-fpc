@@ -1,0 +1,17 @@
+# dlv.yaml - Damped Lotka-Volterra (Ch.6)
+# Logistic prey + linear predator
+# C[1]=K
+results: dlv_out.mx
+params: ""
+dt: 0.05
+start_time: 0.0
+output_interval: 0.1
+halt_time: 100.0
+coefficients:
+  - 10.0
+initial_state:
+  - 5.0
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 12.0

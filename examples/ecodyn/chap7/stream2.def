@@ -1,0 +1,43 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                                STREAM2.DEF                               *}
+{*                                                                          *}
+{* SOLVER constant file for two-level logistic production foodchain         *}
+{* with linear functional response & herbivore immigration.                 *}
+{*                                                                          *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Gradient(VAR G:SVEC; S:SVEC; Co:CVEC; t:DOUBLE );
+var P,H,dPdt,dHdt,r,I,K,dp,ah:double;
+BEGIN P:=S[1]; H:=S[2];  
+      r:=Co[1];  K:=Co[2]; I:=Co[3];dp:=Co[4]; ah:=Co[5];
+      dPdt:=r*P*(1-P/K)-dp*P-ah*P*H;
+      dHdt:=I-eo*H*exp(-beta*P);
+      G[1]:=dPdt;
+      G[2]:=dHdt;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; C:CVEC; t:DOUBLE );
+BEGIN with memo do
+      BEGIN his[1]:=0.0;
+            plt[1]:=CS[1]; plt[2]:=CS[2];
+            opt[1]:=CS[1]; opt[2]:=CS[2]; 
+      END;
+END;

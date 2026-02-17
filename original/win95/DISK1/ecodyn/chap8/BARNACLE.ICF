@@ -1,0 +1,22 @@
+{************************************************************************}
+{*                                                                      *}
+{*                            BARNACLE.ICF                              *}
+{*                                                                      *}
+{*                       ITERATOR constant file                         *}
+{*                                                                      *}
+{*    State Variables: S[1]...S[100]  --->  n0,t ..... n100,t           *}
+{*    Coeffs                    C[1]  --->  Sigma (Settlement Rate)     *}
+{*                              C[2]  --->  Xi    (Age-class survival)  *}
+{*                              C[3]  --->  Gamma (Growth Factor)       *}
+{*    Constants              A0=0.01  --->  Area of new recruit         *}   
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 100;
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 3;    
+       RingBufLen   = 0;
+
+       A0=0.01;  

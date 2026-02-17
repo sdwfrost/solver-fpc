@@ -1,0 +1,35 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                                 NC-T2H.CON                               *}
+{*                                                                          *}
+{* SOLVER constant file for three-level nutrient cycling model with linear  *}
+{* primary producer uptake and Holling type II herbivore response.          *}
+{*                                                                          *}
+{* State Variables:  S[1] <--> P (Plant biomass)                            *}
+{*                   S[2] <--> H (Herbivore biomass)                        *}
+{*                                                                          *}
+{* Parameters: C[1] <--- S  (denoted by Rmx in code = Total nutrient stock) *}
+{*             C[2] <--- dh (herbivore per-capita mortality rate)           *}
+{*                                                                          *}
+{* Constants: ah (1) = alpha_h (herbivore maximum uptake rate)              *}
+{*            ap (1)   = alpha_p (plant attack rate)                        *}
+{*            P0 (1)   = (herbivore half-saturation plant biomass)          *}
+{*            dp (0.1) = (plant per-capita mortality rate)                  *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+CONST  NoofStaVar   = 2;
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;
+
+
+      ah=1.0;
+      ap=1.0;  
+      dp=0.1;
+      P0=1.0;
+     
+       

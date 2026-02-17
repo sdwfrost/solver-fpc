@@ -1,0 +1,39 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                                  DTPP.IDF                                 *}
+{*                                                                           *}
+{*   ITERATOR definition file for logistic prey + type II predator model     *}
+{*                                                                           *}
+{*****************************************************************************}
+
+PROCEDURE Get_History( VAR H:HVEC; C:CVEC; t:DOUBLE);
+BEGIN {no history to initialise} END;
+
+
+PROCEDURE Get_Initial_State( VAR I_St:SVEC; Co:CVEC);
+BEGIN I_St[1]:=Co[2];   {prey at carrying capacity}
+      I_St[2]:=0.001;   {small pred innoculum} 
+END;
+
+
+PROCEDURE Get_Next(VAR Next:SVEC;  CurS:SVEC; Co:CVEC; t:DOUBLE);
+VAR Ft,Ct,Xi0,K,Ut,phit,Kpt,gamt,Ftp:DOUBLE;
+BEGIN Xi0:=Co[1]; K:=Co[2];
+      Ft:=CurS[1]; Ct:=CurS[2];
+      phit:=Im*Ct/(Ft+Fh);  gamt:=exp(-(r-phit));  Kpt:=K*(1-phit/r);
+      Ftp:=Kpt*Ft/(Ft+gamt*(Kpt-Ft));
+      Ut:=(phit*K/r)*( (r-phit)+ln(Ft/Ftp) );
+      Next[1]:=Ftp;
+      Next[2]:=Xi0*Ct+eps*Ut;
+ 
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC;  C:CVEC; t:DOUBLE);
+BEGIN WITH memo 
+      DO BEGIN his[1]:=0.0;  {avoids uninitialised variable}
+               opt[1]:=S[1]; opt[2]:=S[2];
+               plt[1]:=S[1]; plt[2]:=S[2];
+         END;
+END;

@@ -1,0 +1,38 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                                  CTPP.DEF                                 *}
+{*                                                                           *}
+{*      SOLVER definition file for logistic prey + type II predator model    *}
+{*                                                                           *}
+{*****************************************************************************}
+
+PROCEDURE Get_History( VAR H:HVEC; C:CVEC; t:DOUBLE);
+BEGIN {no history to initialise} END;
+
+
+PROCEDURE Get_Initial_State( VAR I_St:SVEC; Co:CVEC);
+BEGIN I_St[1]:=Co[2];   {prey at carrying capacity}
+      I_St[2]:=0.001;   {small pred innoculum} 
+END;
+
+
+PROCEDURE Get_Gradient(VAR G:SVEC;  S:SVEC; Co:CVEC; t:DOUBLE);
+VAR F,C,delta,K,U,dFdt,dCdt:DOUBLE;
+BEGIN delta:=Co[1]; K:=Co[2];
+      F:=S[1]; C:=S[2];
+      U:=Im*F/(F+Fh);
+      dFdt:=r*F*(1-F/K) - U*C;
+      dCdt:=(eps*U-delta)*C;
+      G[1]:=dFdt;
+      G[2]:=dCdt;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC;  C:CVEC; t:DOUBLE);
+BEGIN WITH memo 
+      DO BEGIN his[1]:=0.0;  {avoids uninitialised variable}
+               opt[1]:=S[1]; opt[2]:=S[2];
+               plt[1]:=S[1]; plt[2]:=S[2];
+         END;
+END;

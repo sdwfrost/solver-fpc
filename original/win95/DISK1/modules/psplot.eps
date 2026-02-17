@@ -1,0 +1,215 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                PsPlot.eps                                  %
+%                                                                            %
+%             initialisation file for encapsulated postscript                %
+%  Author: WSC Gurney                                 Last Update: 24/11/93  %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                Global carrying current charheight (points)                 %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+/chrht {120} def
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%       service routine - get width single "representative" character       %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+/chrwd { (a) stringwidth pop } def
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                  Set current font to Times-Roman                          %
+%               point size determined by global "chrht"                     %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+/SetChrSize
+{/Times-Roman findfont
+  chrht scalefont
+  setfont} def
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   pch - plot (string) above y and centered horizontally on x               %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ 
+/pch                 %stk: (string) x y
+{ moveto             %stk: (string)
+  dup                %stk: (string) (string)
+  stringwidth        %stk: (string) Wx Wy
+  pop                %stk: (string) Wx
+  2 div neg          %stk: (string) Wx 2 -> (string) -Wx/2
+  0 rmoveto          %stk: (string) -Wx/2 0 -> (string)
+  show } def
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   pcby - plot (string) below y and centered horizontally on x               %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ 
+/pcby                %stk: (string) x y
+{ moveto             %stk: (string)
+  dup                %stk: (string) (string)
+  stringwidth        %stk: (string) Wx Wy
+  pop                %stk: (string) Wx
+  2 div neg          %stk: (string) Wx 2 -> (string) -Wx/2
+  1.2 chrht mul neg  %stk: (string) -Wx/2 -1.37*chrht
+  rmoveto            %stk: (string) -Wx/2 -1.37*chrht -> (string)
+  show } def
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   pcv - plot (string) left of x and centered vertically on y               %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ 
+/pcv                 %stk: (string) x y
+{ moveto             %stk: (string)
+  dup                %stk: (string) (string)
+  stringwidth        %stk: (string) Wx Wy
+  pop                %stk: (string) Wx
+  2 div neg          %stk: (string) Wx 2 -> (string) -Wx/2
+  0 exch             %stk: (string)  0 -Wx/2 
+  rmoveto            %stk: (string)
+  gsave              % save graphics state before rotation
+  90 rotate          %stk: (string) 
+  show               %stk: 
+  grestore} def      % restore graphics state after rotation
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  prj - plot (string) centered on y and right justified 1 char clear of x   %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+/prj                 %stk: (string) x y
+{ moveto             %stk: (string) 
+  dup                %stk: (string) (string)
+  stringwidth        %stk: (string) StrWidthX StrWidthY
+  pop                %stk: (string) StrWidthX
+  chrwd              %stk: (string) StrWidthX CharWidthX
+  add neg            %stk: (string) -Xdisp
+  chrht 0.32         %stk: (string) -Xdisp ChrHeight 0.32
+  mul neg            %stk: (string) -Xdisp -0.35*ChrHeight
+  rmoveto            %stk: (string)
+  show } def
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% boxpath - define a closed path coresponding to a box of "height" and     %
+%           "width" with its lower left corner at "left" "bottom"          %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+/boxpath             %stk: Height,Width,Left,Bottom
+{ newpath            %
+    moveto           %stk: Height,Width
+    dup              %stk: Height,Width,Width
+    0 rlineto        %stk: Ht,Wd,Wd,0 -> stk: Ht,Wd
+    exch             %stk: Width,Height
+    0 exch           %stk: Width,0,Height
+    rlineto          %stk: Width
+    neg              %stk: -Width
+    0 rlineto        %stk: -Width,0
+  closepath } def
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% frm    - draw a closed rectangular path defined by Ht,Wd,Left,Bottom     %
+% clpfrm - set clip path DOWN to rectangle define as above                 %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+
+/frm    {boxpath stroke}def
+/clpfrm {boxpath clip}def
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   Marking points on a graph. These routines put a mark centered at x y   %
+%                                                                          %
+%   smk - square : tmk - triangle : dmk - diamond : cmk - opencircle       %
+%   fmk - filled circle : xmk - cross : pmk - dot                          %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+/smk                 %stk:  x y
+{ newpath 
+    moveto
+    -25 -25 rmoveto
+     50  0  rlineto
+     0   50 rlineto
+    -50  0  rlineto
+  closepath
+  stroke} def
+
+/tmk                %stk: x y
+{ newpath
+    moveto
+    0   26 rmoveto
+    24 -41 rlineto
+   -48  0  rlineto
+  closepath
+  stroke }def
+
+/xmk                %stk x y
+{ newpath
+     moveto
+     0   30 rmoveto
+     0  -60 rlineto
+     30  30 rmoveto
+    -60  0  rlineto
+  stroke } def
+
+/cmk
+{ newpath           %stk x y
+    25 0 360 arc
+  stroke}def
+
+/dmk                %stk: x y
+{  newpath
+      moveto
+      0   30 rmoveto
+      30 -30 rlineto
+     -30 -30 rlineto
+     -30  30 rlineto
+      closepath
+    stroke} def
+
+/fmk
+{ newpath           %stk x y
+    25 0 360 arc
+  fill}def
+  
+/pmk
+{ newpath           %stk x y
+    4 0 360 arc
+  fill}def
+     
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  Assume graphics in default state. Scale to 0.1 point units, set current   % 
+%  font to Times 12 point, set linewidth to 0.5 point, save graphics state   %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+0.1 0.1 scale
+SetChrSize
+5 setlinewidth
+gsave
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              END - PsPlot.eps                             %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+

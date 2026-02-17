@@ -1,0 +1,43 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                  CIVE.CON                            *}
+{*                                                                      *}
+{*               SOLVER constant file for model of competition          *}
+{*                         in a varying environment                     *}
+{*                                                                      *}
+{* State Variables : S[1] <--- F    Resource Stock                      *}
+{*                   S[2] <--- Ca   Type a consumer population          *}
+{*                   S[3] <--- Cb   Type b consumer population          *}
+{*                                                                      *}
+{* Coefficients    : C[1] <--- ThetaHat (Average yearly resource input) *}
+{*                 : C[2] <--- tau      (productive proportion of year) *}
+{*                                                                      *}
+{* Outputs(file)   : opt[1]<-- Ca                                       *}
+{*                   opt[2]<-- Cb                                       *}
+{*        (screen) : plt[1]<-- Ca                                       *}
+{*                   plt[2]<-- Cb                                       *}
+{*                                                                      *}
+{* Constants       : eps (0.2)   Resource-Offspring conversion          *}
+{*                   Ma  (15)    Type a max uptake rate                 *}
+{*                   Mb  (10)    Type b max uptake rate                 *}
+{*                   Ha  (1)     Type a half saturation resource        *}
+{*                   Hb  (0.2)   Type b half saturation resource        *}
+{*                   delta (1)   Death rate                             *}
+{*                                                                      *}
+{************************************************************************}
+
+CONST  NoofStaVar   = 3;
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;
+
+       NoofSwitches = 1;
+
+       eps    =0.2;
+       Ma     =15;
+       Mb     =10;
+       Ha     =1;
+       Hb     =0.2;
+       delta  =1;

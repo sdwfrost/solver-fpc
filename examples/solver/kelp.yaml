@@ -1,0 +1,16 @@
+# kelp.yaml - Kelp growth with switching function
+# Growth switches on/off based on PastValue threshold
+results: kelp_out.mx
+params: ""
+switch_report: kelp.rep
+dt: 0.01
+start_time: 0.0
+output_interval: 0.1
+halt_time: 50.0
+coefficients:
+  - 0.5
+initial_state:
+  - 0.1
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 3.0

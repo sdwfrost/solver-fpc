@@ -1,0 +1,19 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            LAKE3.CON                               **}
+{**                                                                    **}
+{**           Constant file for driven lake pollution model            **}
+{**        dP/dt = (Pr-P)     where      Pr=1+A.cos(2.Pi.t/tau)        **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:2/1/93     **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;
+

@@ -1,0 +1,36 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                  EMTOX.CON                           *}
+{*                                                                      *}
+{*               SOLVER constant file for growth-toxicant model         *}
+{*                                                                      *}
+{* State Variables : S[1] <--- L   Animal length                        *}
+{*                   S[2] <--- Cin Internal toxicant concentration      *}
+{*                                                                      *}
+{* Coefficients    : C[1] <--- k1  Rate constant for toxicant uptake    *}
+{*                                                                      *}
+{* Outputs(file)   : opt[1]<-- L                                        *}
+{*                   opt[2]<-- Cin	        			*}
+{*        (screen) : plt[1]<-- L                                        *}
+{*                   plt[2]<-- Cin                                      *}
+{*                                                                      *}
+{* Constants       : Lmax  (350)   Maximum length of animal             *}
+{*                   mu    (0.2)   Basal maintenance as a fraction      *}
+{*                                    of weight                         *}
+{*                   Cenv  (40)    Environment concentration of         *}
+{*                                    toxicant                          *}
+{*                   Ktox  (100)   Parameter defining toxicant effect   *}
+{*                                                                      *}
+{************************************************************************}
+
+CONST  NoofStaVar   = 2;
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 1;
+       RingBufLen   = 0;
+
+       Lmax    =350;
+       mu      =0.2;
+       Cenv    =40;
+       Ktox    =100;

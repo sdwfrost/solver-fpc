@@ -1,0 +1,220 @@
+#! /bin/sh -f
+#  NB THIS IS A BOURNE SHELL SCRIPT
+#############################################################################
+#                                                                           #
+#                                   SOLV                                    #
+#                                                                           #
+#        Prepare, compile, link and go macro for SOLVER on SUN X11          #
+#                                                                           #
+#   Author: WSC Gurney                               Last Update: 17/11/95  #
+#                                                    Path Update: 13/06/94  #
+#                                                                           #
+#############################################################################
+#
+#
+#
+#
+#
+#############################################################################
+#                                  WRITE HEADER                             #
+#############################################################################
+#
+echo
+echo '*************************** SOLV Rev SYS_SOLVER_VER *****************************'
+echo
+#
+#
+#
+#
+#############################################################################
+#                                  SET DEFAULTS                             #
+#############################################################################
+#
+# SYS_* are replaced during installation with the values set
+# in the top level Makefile.
+#
+case ${SOLVERPATH-!} in
+  !) MP='SYS_MODULES_PATH'; SP='SYS_TOOLSRC_PATH';;
+  *) MP=$SOLVERPATH'/modules';   SP=$SOLVERPATH'/toolsrc'
+esac
+#
+X11LIBDIR='SYS_X11_LIBDIR'
+#
+ARCH=`uname -s`.`uname -r`
+case $ARCH in
+	SunOS.5.*) PCOPTS='-C -w -g';
+		   LIBS='-lnsl -lsocket';;
+	SunOS.*)   PCOPTS='-C -w -g';
+		   LIBS='';;
+	OSF1*)	   PCOPTS='-C all -nowarn -g';
+	  	   LIBS='';;
+	*) echo "$0: architecture not supported, stop."; exit 1;;
+esac
+#
+styp='asv'
+ityp='rk4'
+pname='NULLFILE'
+#
+############################################################################
+#                                PARSE COMMAND LINE                        #
+############################################################################
+#
+while [ $# -gt 0 ]
+do case $1 in
+      -a)   styp='asv'  ;;                # use adaptive version
+      -f)   styp='fsv'  ;;                # use fixed-step version
+      -s)   styp='swv'  ;;                # use switching version
+      -eul) ityp='eul'  ;;                # use euler integration
+      -rk2) ityp='rk2'  ;;                # use RK2 integration 
+      -rk4) ityp='rk4'  ;;                # use RK4 integration
+      -*)               ;;                # unknown flag - ignore it
+       *)   pname=$1    ;;                # its the problem name
+   esac
+   shift
+done
+#
+#
+############################################################################
+#                                MAIN PROGRAM                              #
+############################################################################
+if [ $pname = 'NULLFILE' ]
+then 
+     echo 'Usage:     solv [switches] <probname>'
+     echo
+     echo 'Switches: -a   --> Use adaptive timestep version      {default}'
+     echo '          -f   --> Use fixed timestep version'
+     echo '          -s   --> Use switching version'
+     echo '          -rk4 --> Use RK4 integration                {default}'
+     echo '          -rk2 --> Use RK2 integration'
+     echo '          -eul --> Use Euler integration'
+else 
+     echo 'Set-up  : Problem    = '$pname
+     echo '          Method     = '$styp
+     echo '          Integrator = '$ityp
+     echo
+     echo 'Copying:  '$SP'/solver.'$styp'  ----> solver.p'
+     if test -r $SP/solver.$styp
+       then cp $SP/solver.$styp solver.p
+            SolStat='Good'
+       else SolStat='NoSolver'
+     fi
+     echo '          '$SP'/solvint.'$ityp' ----> solvint.slv'
+     if test -r $SP/solvint.$ityp
+       then cp $SP/solvint.$ityp solvint.slv
+            IntStat='Good'
+       else IntStat='NoInt'
+     fi
+     if test -r $pname'.con'
+        then echo '          '$pname'.con ----> solvcons.inc'
+             cp $pname'.con' solvcons.inc
+             ConStat='Good'
+        else ConStat='NoCons'
+     fi
+     if test -r $pname'.def'
+        then echo '          '$pname'.def ----> solvdefs.inc'
+             cp $pname'.def' solvdefs.inc
+             DefStat='Good'
+        else DefStat='NoDef'
+     fi
+     if [ $styp = 'swv' ]
+        then if test -r $pname'.swt'
+                then echo '          '$pname'.swt ----> solvswch.inc'
+                     cp $pname'.swt' solvswch.inc 
+                     SwtStat='Good'
+                else SwtStat='NoSwt'
+             fi
+        else SwtStat='Good'
+     fi
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+##############################################################################
+#                            COMPILATION                                     #
+##############################################################################
+#
+#
+     if [ $SolStat$IntStat$DefStat$ConStat$SwtStat = 'GoodGoodGoodGoodGood' ]
+        then echo '  '; echo 'Compiling....'; echo '  ';
+             Launch='NoGo'
+             if pc $PCOPTS -I$MP -I$SP -L$MP solver.p -o $pname.solver $LIBS -lsolv $X11LIBDIR -lX11
+                then echo 'Compile and Link OK'
+                     Launch='Go'
+                else echo '  ';
+                     echo 'TERMINATING - compiler errors'
+                     Launch='NoGo'
+             fi
+        else echo '   '; 
+             if [ $SolStat$IntStat = 'GoodGood' ]
+              then echo 'TERMINATING - Cant find problem files'
+              else echo 'TERMINATING - Cant find solver files'
+             fi
+             if [ $SwtStat = 'NoSwt' ]
+              then echo 'TERMINATING - Cant find switch definition'
+             fi
+             Launch='NoGo'
+     fi 
+#
+#
+#
+#    
+############################################################################
+#                                   CLEAN UP                               #
+############################################################################
+     echo
+     echo 'Clean-up: removing - solver.p'
+     if test -f solver.p 
+        then rm solver.p
+     fi
+     echo '                   - solvint.slv'
+     if test -f solvint.slv
+        then rm solvint.slv
+     fi
+     if test -f solvcons.inc
+        then echo '                   - solvcons.inc'
+             rm solvcons.inc
+     fi
+     if test -f solvdefs.inc
+        then echo '                   - solvdefs.inc'
+             rm solvdefs.inc
+     fi
+     if test -f solvswch.inc
+        then echo '                   - solvswch.inc'
+             rm solvswch.inc
+     fi
+#
+#
+#
+#
+#
+#
+#
+#
+#
+############################################################################
+#                 LAUNCH APPLICATION - IF IT'S BEEN CREATED                #
+############################################################################
+#    
+     if [ $Launch = 'Go' ]
+       then echo
+            echo 'Launching '$pname'.solver'
+            $pname.solver
+     fi
+fi
+#
+############################################################################
+#                                  WRITE FOOTER                            #
+############################################################################
+#
+echo
+echo '**********************************************************************'
+echo

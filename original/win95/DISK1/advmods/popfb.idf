@@ -1,0 +1,84 @@
+{************************************************************************}
+{*                                                                      *}
+{*                             PopFB.IDF                                *}
+{*                                                                      *}
+{*  ITERATOR def file for disc. time population model with reproduction *}
+{*          Ni,t = S(age)Ni-1,t-1        N0,t = B*TotalAdultPop         *}
+{*  All individuals share the total resource input, phi, equally.       *}
+{*  Juveniles spend their share on getting bigger while adults spend    *}
+{*  theirs on reproduction. Hence the per-capita fecundity is           *}
+{*                      B=phi/TotalPop                                  *}
+{*                                                                      *}
+{*  The model has two fixed parameters, a0 and power, and two variable  *}
+{*  variable parameters aM=C[1], phi=C[2]. The survival from age a to   *}
+{*  age a+1 is                                                          *}
+{*                                                                      *}
+{*            S(a,a+1)=exp( -((a+1)/a0)^power + (a/a0)^power) )         *}
+{*                                                                      *}
+{*  All age classes are initialised to zero except for a=0 (i=1) which  *}
+{*  is initialised to 1. The parameter aM defines the age at which     *}
+{*  individuals enter the adult category                                *}
+{*                                                                      *}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeff:CVEC; time:LONGINT );
+BEGIN END;
+
+FUNCTION Survival_To_Next_Class(A,A0:DOUBLE; power:INTEGER):DOUBLE;
+VAR Rat1,AoA0,Rat2,Ap1oA0:DOUBLE; i:INTEGER;
+BEGIN AoA0:=A/A0; Rat1:=1.0; FOR i:=1 TO Power DO Rat1:=Rat1*AoA0;
+      Ap1oA0:=(A+1)/A0; Rat2:=1.0; FOR i:=1 TO Power DO Rat2:=Rat2*Ap1oA0;
+      Survival_To_Next_Class:=exp(-Rat2+Rat1)
+END;
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeff:CVEC );
+VAR i:INTEGER; age:DOUBLE;
+BEGIN FOR i:=1 TO NoOfStaVar
+      DO BEGIN age:=i-1;
+               Surv[i]:=Survival_To_Next_Class(age,a0,power);
+         END;
+      Initial_State[1]:=1;
+      FOR i:=2 TO NoOfStaVar DO Initial_State[i]:=0.0;
+END;
+
+
+PROCEDURE Get_Next( VAR NextValue:ESVEC; CurState:SVEC;
+                                              Coeffs:CVEC; time:LONGINT );
+VAR age,Na,Total_Adults,Total_Pop,aM,phi,B:DOUBLE;  i:INTEGER;
+BEGIN Total_Adults:=0.0;  Total_Pop:=0.0;
+      aM:=Coeffs[1]; phi:=Coeffs[2];
+      FOR i:=1 TO (NoOfStaVar-1)
+      DO BEGIN Na:=CurState[i];
+               Total_Pop:=Total_Pop+Na;
+               age:=i-1;
+               IF age>=aM THEN Total_Adults:=Total_Adults+Na;
+               IF Na>1E-100 THEN Nextvalue[i+1]:=Surv[i]*Na
+                            ELSE NextValue[i+1]:=Na;
+         END;
+      B:=phi/Total_Pop;
+      NextValue[1]:=B*Total_Adults;
+END;
+
+
+
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CurState:SVEC;
+                                               Coeff:CVEC; time:LONGINT );
+VAR i:INTEGER; TP,AP,JP,age,aM,phi:DOUBLE;
+BEGIN WITH memo DO
+      BEGIN TP:=0.0; AP:=0.0; JP:=0.0; aM:=Coeff[1]; phi:=Coeff[2];
+            FOR i:=1 TO NoOfStaVar
+              DO BEGIN age:=i-1; TP:=TP+CurState[i];
+                       IF age<aM THEN JP:=JP+CurState[i]
+                                 ELSE AP:=AP+CurState[i];
+                 END;
+            plt[1]:=TP;  opt[1]:=TP;
+            plt[2]:=JP;  opt[2]:=JP;
+            plt[3]:=AP;  opt[3]:=AP;
+                         opt[4]:=phi/TP;
+      END;
+END;
+

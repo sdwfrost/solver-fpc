@@ -1,0 +1,15 @@
+# forcf.yaml - Holling disc with constant food
+# C[1]=TauE, C[2]=F (food density)
+# Initial state set by Get_Initial_State (p=1.0)
+results: forcf_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.05
+halt_time: 5.0
+coefficients:
+  - 1.0
+  - 2.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 1.2

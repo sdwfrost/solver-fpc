@@ -1,0 +1,17 @@
+{*********************************************************************}
+{*                                                                   *}
+{*                              KELP.SWT                             *}
+{*                                                                   *}
+{*********************************************************************}
+
+PROCEDURE Get_Switch_Functions(VAR SwFuncVal:SWFVEC; State:SVEC;
+                                                     t:DOUBLE; C:CVEC);
+CONST Nc=1;
+BEGIN SwFuncVal[1]:=Nc-PastValue(1,t-1.0);
+END;
+
+
+PROCEDURE Reset_State(SwNo:INTEGER; TransTime:DOUBLE; HiToLo:BOOLEAN;
+                                                 VAR S:SVEC;  C:CVEC );
+BEGIN
+END;

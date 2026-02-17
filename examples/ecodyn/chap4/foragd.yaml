@@ -1,0 +1,14 @@
+# foragd.yaml - Holling disc model (Ch.4)
+# C[1]=food density
+# Initial state set by Get_Initial_State (p=1)
+results: foragd_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.05
+halt_time: 3.0
+coefficients:
+  - 5.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 1.2

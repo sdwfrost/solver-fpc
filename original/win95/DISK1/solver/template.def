@@ -1,0 +1,33 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                                                      *}
+{*                                                                      *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Gradient(VAR CurGrad:SVEC; CurState:SVEC;
+                                              Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CurState:SVEC;
+                                               Coeff:CVEC; time:DOUBLE );
+BEGIN
+END;

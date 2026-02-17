@@ -1,0 +1,19 @@
+# stream1.yaml - Stream foodchain 1 (Ch.7)
+# C[1]=Phi, C[2]=I (immigration), C[3]=dp, C[4]=ah
+results: stream1_out.mx
+params: ""
+dt: 0.05
+start_time: 0.0
+output_interval: 0.2
+halt_time: 100.0
+coefficients:
+  - 5.0
+  - 0.1
+  - 0.5
+  - 1.0
+initial_state:
+  - 5.0
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 10.0

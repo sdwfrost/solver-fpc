@@ -1,0 +1,392 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                               RINGBUF.SLV                                *}
+{*                New Version with extra procedure Maturation               *}
+{*            Ring Buffer procedures for program template SOLVER            *}
+{*                                                                          *}
+{*      Author: W. S. C. Gurney                 Revised: W Gurney           *}
+{*                                              Last Revision:  17/11/95    *}
+{*                                                                          *}
+{*      Copyright 1986 - 95 :    Applied Physics Industrial Consultants     *}
+{*                               Strathclyde University                     *}
+{*                               GLASGOW G4 0NG, Scotland, U.K.             *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+CONST Max_RB_Len = 4000000;
+      RealSize   = 8;
+
+TYPE RBArr  = ARRAY[1..Max_RB_Len] OF HVEC;
+     RBPtr  = ^RBArr;
+     HIRec  = RECORD RB                          : RBPtr;
+                     BufHead,BufLen              : INTEGER;
+                     LastUpdateTime,MeshStep     : DOUBLE;
+              END;
+
+
+
+
+
+VAR HBInfo : HIRec;
+    LastPosn: ARRAY[HsNo] OF INTEGER;
+    QlastLow,QlastHigh: ARRAY[HsNo] OF DOUBLE;
+
+
+
+
+
+
+
+
+
+PROCEDURE MakeRingBuffer ( ExpLen:INTEGER; VAR H:HIRec );
+
+VAR SpaceNeeded,SliceSize:INTEGER;   
+FUNCTION malloc(size: IMMEDIATE INTEGER):PTR;              EXTERNAL;
+
+BEGIN SliceSize:=RealSize*NoofHisVar;
+
+      IF ExpLen > (MaxLongInt DIV SliceSize)
+         THEN Abort('can"t configure specified RingBuffer');
+      SpaceNeeded:=ExpLen*SliceSize;
+
+      H.RB:=malloc(SpaceNeeded);
+      IF H.RB=nil THEN Abort('not enough memory for specified RingBuffer');
+
+      H.BufLen:=ExpLen;
+END;
+
+
+
+
+
+
+
+
+PROCEDURE InitPastTime;
+
+VAR Vn:HsNo;
+
+BEGIN FOR Vn:=1 TO NoofHisVar
+      DO BEGIN LastPosn[Vn]:=HBInfo.BufLen DIV 2;
+               QlastHigh[Vn]:=HBInfo.RB^[LastPosn[Vn]][Vn];
+               QlastLow[Vn]:=HBInfo.RB^[LastPosn[Vn]-1][Vn];
+         END;
+END;
+
+
+PROCEDURE ConfirmBufSize( VAR Bl:INTEGER; YPos:INTEGER );
+
+VAR Li:INTEGER;  WB:WinSetRec;
+
+BEGIN SaveState(OpWin,WB);
+      WITH OpWin DO BEGIN NullStart:=FALSE;  EraseOnExit:=TRUE; END;
+      Li:=Bl;
+      REPEAT GetInteger(OpWin,Li,7,'RING BUFFER:  Length = ',LmX,YPos);
+             IF (Li<0) OR (Li>Max_RB_Len) THEN Beep;
+      UNTIL (Li>=0) AND (Li<=Max_RB_Len);
+      Bl:=Li;
+      RestoreState(OpWin,WB);
+END;
+
+
+
+PROCEDURE WriteHistory( VAR H:HIRec; VAR mo:MPAD; time:DOUBLE );
+
+BEGIN WITH H
+      DO IF BufLen>0
+         THEN BEGIN IF BufHead=BufLen THEN BufHead:=1
+                                      ELSE BufHead:=BufHead+1;
+                    RB^[BufHead]:=mo.his;
+                    LastUpdateTime:=time;
+              END;
+END;
+
+
+
+PROCEDURE UpDateRingBuffer( VAR H:HIRec; VAR M0,M1,M2:MPAD;  t:DOUBLE );
+
+VAR ElapsTime,StartTime,Lti:DOUBLE;  NoOfSteps,i,j:INTEGER;  A,B:HVEC; OM:MPAD;
+
+BEGIN StartTime:=H.LastUpdateTime;  ElapsTime:=(t-StartTime);
+      NoOfSteps:=ROUND(ElapsTime/H.MeshStep);
+      FOR i:=1 TO NoofHisVar
+      DO BEGIN A[i]:=(4*M1.his[i]-3*M0.his[i]-M2.his[i])/ElapsTime;
+	       B[i]:=2.0*(M0.his[i]+M2.his[i]-2*M1.his[i]);
+	       B[i]:=B[i]/(ElapsTime*ElapsTime);
+	 END;
+      FOR j:=1 TO NoOfSteps
+      DO BEGIN Lti:=j*H.MeshStep;
+	       FOR i:=1 TO NoofHisVar
+	       DO OM.his[i]:=M0.his[i]+Lti*A[i]+Lti*Lti*B[i];
+	       WriteHistory(H,OM,StartTime+Lti);
+	 END;
+      M0:=M2;
+ END;
+
+
+
+
+
+
+PROCEDURE Init_RingBuffer (ExpLen:INTEGER; VAR H:HIRec; Ts,Dt:DOUBLE; C:CVEC);
+
+VAR SliceNo,i,CoLines,YPos,Nx,SOInt:INTEGER;  t:DOUBLE; PS,Ns:STRING;
+    NullHis,ThisSlice:HVEC;  Wb:WinSetRec;  NrmBgd:ColorID;
+
+BEGIN SaveState(OpWin,Wb);
+      PS:='RING BUFFER: initialising element --> ';
+      Nx:=LmX+TextWidth(PS,OpWin);
+      PS:=PS+'               ';
+      WITH OpWin
+      DO BEGIN NrmBgd:=OpWin.Bgd; MsgFillColor:=NrmBgd;
+               BoxMessages:=FALSE; CenterMessages:=FALSE;
+         END;
+      CoLines:=1+(NoofCoeffs DIV 3);    IF CoLines>5 THEN CoLines:=5;
+      YPos:=(Coeff_St_Ln+2)*NrmChrHt + CoLines*LineHt + 2*LineHt;
+      FOR i:=1 TO NoofHisVar DO NullHis[i]:=0.0;
+      IF NOT RingBufferAllocated
+         THEN BEGIN IF ExpLen>0 THEN ConfirmBufSize( ExpLen, YPos);
+		    IF ExpLen>0 THEN MakeRingBuffer( ExpLen,H)
+                                ELSE H.BufLen:=0;
+                    RingBufferAllocated:=TRUE;
+              END;
+      IF H.BufLen > 0
+      THEN BEGIN SOInt:=H.BufLen DIV 50;
+                 DisplayMessage(OpWin,PS,LmX,YPos);
+                 DisplayMessage(OpWin,'1',Nx,YPos);
+                 FOR SliceNo:=1 TO H.BufLen
+                 DO BEGIN IF (SliceNo MOD SOInt) =0
+                             THEN BEGIN IntegerToString(SliceNo,Ns);
+                                        DisplayMessage(OpWin,Ns,Nx,YPos);
+                                  END;
+                          IF SliceNo=H.BufLen
+                             THEN t:=Ts - H.BufLen*Dt
+                             ELSE t:=Ts+(SliceNo-H.BufLen)*Dt;
+                          ThisSlice:=NullHis;
+                          Get_History( ThisSlice,C,t);
+                          H.RB^[SliceNo]:=ThisSlice;
+                    END;
+                 H.BufHead:=H.BufLen-1;
+		 H.LastUpdateTime:=Ts-Dt;
+		 H.MeshStep:=Dt;
+                 CalParams.MaxLag:=Dt*(H.BufLen-1);
+                 EraseMessage(OpWin,PS,LmX,YPos);
+	   END;
+       IF HBInfo.BufLen>3 THEN InitPastTime;
+       RestoreState(OpWin,Wb);
+END;
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+{****************************************************************************}
+{*                                                                          *}
+{*           USER SERVICE FUNCTIONS DECLARED FORWARD IN SOLVER              *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+
+
+
+
+
+
+FUNCTION PastValue;      {    (Vn: HSNO; PastTime: DOUBLE ): DOUBLE     }
+
+VAR disp,A,B,C,lag                :DOUBLE;
+    dispnt,midpnt,leftpnt,rightpnt:INTEGER;
+    S                             :STRING;
+    lv,mv,rv                      :HVEC;
+
+BEGIN IF HBInfo.BufLen=0
+      THEN Abort('Cant use PastValue with no R/B')
+      ELSE BEGIN lag:=HBInfo.LastUpdateTime-PastTime;
+                 IF (lag<0.0) OR (lag>CalParams.MaxLag)
+                 THEN BEGIN PastValue:=0.0;
+                            IF lag<0.0 THEN S:='Negative lag in PastValue !'
+                                       ELSE S:='Lag too big in PastValue ! ';
+                            Abort(S);
+                      END
+                 ELSE WITH HBInfo DO
+                      BEGIN dispnt:=ROUND(lag/HBInfo.MeshStep);
+                            disp:=(dispnt*HBInfo.MeshStep-lag)/HBInfo.MeshStep;
+                            A:=0.5*disp*(disp-1.0);
+                            B:=(1.0-disp*disp);
+                            C:=0.5*disp*(disp+1.0);
+                            IF dispnt<BufHead
+                               THEN midpnt:=BufHead-dispnt
+                               ELSE midpnt:=BufLen+BufHead-dispnt;
+                            IF midpnt=1 THEN leftpnt:=BufLen
+                                        ELSE leftpnt:=midpnt-1;
+                            IF midpnt=BufLen THEN rightpnt:=1
+                                              ELSE rightpnt:=midpnt+1;
+                            lv := HBInfo.RB^[leftpnt];
+                            mv := HBInfo.RB^[midpnt];
+                            rv := HBInfo.RB^[rightpnt];
+                            PastValue:=A*lv[Vn] + B*mv[Vn] + C*rv[Vn];
+                      END;
+           END;
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FUNCTION PastTime;      {    ( Vn: HSNO; Qtarg: DOUBLE ):DOUBLE     }
+
+VAR P:HVEC;   LittleDisp,BigDisp:DOUBLE;
+
+BEGIN IF HBInfo.BufLen<4 THEN Abort('R/B too short to use PastTime');
+      IF Qtarg>QlastHigh[Vn]
+      THEN REPEAT QlastLow[Vn]:=QlastHigh[Vn];
+                  IF LastPosn[Vn]=HBInfo.BufLen
+                        THEN LastPosn[Vn]:=1
+                        ELSE LastPosn[Vn]:=LastPosn[Vn]+1;
+                  P:=HBInfo.RB^[LastPosn[Vn]];
+                  QlastHigh[Vn]:=P[Vn];
+           UNTIL (Qtarg<QlastHigh[Vn]) OR (LastPosn[Vn]=HBInfo.BufHead)
+      ELSE IF Qtarg<QlastLow[Vn]
+           THEN REPEAT QlastHigh[Vn]:=QlastLow[Vn];
+                       IF LastPosn[Vn]=1
+                            THEN LastPosn[Vn]:=HBInfo.BufLen
+                            ELSE LastPosn[Vn]:=LastPosn[Vn]-1;
+                       IF LastPosn[Vn]=1
+                          THEN P:=HBInfo.RB^[HBInfo.BufLen]
+                          ELSE P:=HBInfo.RB^[LastPosn[Vn]-1];
+                       QlastLow[Vn]:=P[Vn];
+                UNTIL (Qtarg>QlastLow[Vn]) OR (LastPosn[Vn]=HBInfo.BufHead);
+
+       WITH HBInfo DO
+       BEGIN LittleDisp:=MeshStep*(QlastHigh[Vn]-Qtarg);
+	     LittleDisp:=LittleDisp/(QlastHigh[Vn]-QlastLow[Vn]);
+	     IF LastPosn[Vn]<BufHead
+                THEN BigDisp:=MeshStep*(BufHead-LastPosn[Vn])
+                ELSE BigDisp:=MeshStep*(BufHead+BufLen-LastPosn[Vn]);
+       END;
+       PastTime:=HBInfo.LastUpdateTime-BigDisp-LittleDisp;
+       IF (LastPosn[Vn]=HBInfo.BufHead)
+         THEN Abort('PastTime cant find target Q value.');
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FUNCTION Maturation; {( Rcol,Dcol:HSNO;  TrL,TrH,DmL,DmH:DOUBLE ):DOUBLE;}
+
+CONST Eps=1E-10;
+
+VAR Dt,LeftPart,RightPart,HisVal,TLeftPoint,TRightPoint,TSpan      :DOUBLE;
+    M,LeftBitOff,RightBitOff,Fst,NxtLst,Av,Mv,Dgrad,DInc,Dlp,Dnow  :DOUBLE;
+    ISpan,LeftDis,RightDis,HBPnt,Pn,TempI                          :INTEGER;
+    P                                                              :HVEC;
+    BeltStopped                                                    :BOOLEAN;
+
+BEGIN IF HBInfo.BufLen<4 THEN Abort('R/B too short to use Maturation');
+      Dt:=HBInfo.MeshStep;  TSpan:=ABS( TrH-TrL );
+      BeltStopped:=(TSpan<(Dt*1E-2));
+      IF BeltStopped THEN Dgrad:=0.0 ELSE Dgrad:=(DmH-DmL)/TSpan;
+      DInc:=Dgrad*Dt;
+      WITH HBInfo
+      DO BEGIN LeftDis:=1+TRUNC( ((LastUpdateTime-TrL)/Dt) - Eps );
+               RightDis:=TRUNC( ((LastUpdateTime-TrH)/Dt) + Eps );
+               IF RightDis>LeftDis
+                    THEN BEGIN TempI:=RightDis; RightDis:=LeftDis;
+                               LeftDis:=TempI;
+                               Abort('Limits inverted in MATURATION !');
+                         END;
+               IF RightDis<0
+                    THEN BEGIN RightDis:=0; LeftDis:=1;
+                               Abort('Negative lag in MATURATION !');
+                         END;
+               IF LeftDis=RightDis THEN LeftDis:=LeftDis+1;
+               ISpan:=LeftDis-RightDis;
+               TLeftPoint:=LastUpdateTime-Dt*LeftDis;
+               TRightPoint:=LastUpdateTime-Dt*RightDis;
+               LeftPart:=(TrL-TLeftPoint)/Dt;
+               RightPart:=(TRightPoint-TrH)/Dt;
+               IF BeltStopped THEN Dlp:=0.5*(DmH+DmL)
+			      ELSE Dlp:=DmL-Dgrad*(TrL-TLeftPoint);
+               IF LeftDis<BufHead THEN HBPnt:=BufHead-LeftDis
+                                  ELSE HBPnt:=BufLen+BufHead-LeftDis;
+         END;
+
+      M:=0.0;
+      FOR Pn:=0 TO ISpan
+      DO BEGIN P:=HBInfo.RB^[HBPnt];
+               Dnow:=Dlp+DInc*Pn;
+               HisVal:=P[Rcol]*exp(P[Dcol]-Dnow);
+               IF (Pn>0) AND (Pn<ISpan) THEN M:=M+HisVal
+                                        ELSE M:=M+0.5*HisVal;
+               IF Pn=0 THEN Fst:=HisVal;
+               IF Pn=ISpan-1 THEN NxtLst:=HisVal;
+               IF Pn=1
+               THEN BEGIN Mv:=Fst+LeftPart*(HisVal-Fst);
+                          Av:=0.5*(Fst+Mv);
+                          LeftBitOff:=Av*LeftPart;
+                    END;
+               IF Pn=ISpan
+               THEN BEGIN Mv:=HisVal+RightPart*(NxtLst-HisVal);
+                          Av:=0.5*(HisVal+Mv);
+                          RightBitOff:=Av*RightPart;
+                    END;
+               IF HBPnt=HBInfo.BufLen THEN HBPnt:=1 ELSE HBPnt:=HBPnt+1;
+         END;
+         Maturation:=Dt*(M-LeftBitOff-RightBitOff);
+END;

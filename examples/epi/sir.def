@@ -1,0 +1,37 @@
+{************************************************************************}
+{**                                                                    **}
+{**                              SIR.DEF                               **}
+{**                                                                    **}
+{**     SIR compartmental epidemic model                               **}
+{**     S[1]=S, S[2]=I, S[3]=R                                        **}
+{**     C[1]=b (transmission rate), C[2]=g (recovery rate)             **}
+{**                                                                    **}
+{************************************************************************}
+
+CONST  Suscept = 1;  Infect = 2;  Recov = 3;
+       Beta = 1;  Gamma = 2;
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+BEGIN  Initial_State[Suscept] := 0.99;
+       Initial_State[Infect]  := 0.01;
+       Initial_State[Recov]   := 0.0;
+END;
+
+PROCEDURE Get_Gradient( VAR G:SVEC; S:SVEC; C:CVEC; t:DOUBLE );
+VAR infection: DOUBLE;
+BEGIN  infection := C[Beta]*S[Suscept]*S[Infect];
+       G[Suscept] := -infection;
+       G[Infect]  :=  infection - C[Gamma]*S[Infect];
+       G[Recov]   :=              C[Gamma]*S[Infect];
+END;
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC; C:CVEC; t:DOUBLE );
+BEGIN WITH memo DO
+      BEGIN opt[1]:=S[Suscept]; opt[2]:=S[Infect]; opt[3]:=S[Recov];
+            plt[1]:=S[Suscept]; plt[2]:=S[Infect]; plt[3]:=S[Recov];
+      END;
+END;

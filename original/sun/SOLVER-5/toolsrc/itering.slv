@@ -1,0 +1,228 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                               ITERING.SLV                                *}
+{*                                                                          *}
+{*          Ring Buffer procedures for program template ITERATOR            *}
+{*                                                                          *}
+{*      Author: W. S. C. Gurney      Revised for iterator: S Tobia          *}
+{*                                   Last Revision:  17/11/95               *}
+{*                                                                          *}
+{*      Copyright 1986 - 95      Applied Physics Industrial Consultants     *}
+{*                               Strathclyde University                     *}
+{*                               GLASGOW G4 0NG, Scotland, U.K.             *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+CONST Max_RB_Len = 4000000;
+      RealSize   = 8;
+
+TYPE RBArr  = ARRAY[1..Max_RB_Len] OF HVEC;
+     RBPtr  = ^RBArr;
+     HIRec  = RECORD RB                          : RBPtr;
+                     BufHead,BufLen              : INTEGER;
+                     LastUpdateTime,MeshStep     : DOUBLE;
+              END;
+
+
+
+
+
+VAR HBInfo : HIRec;
+    LastPosn: ARRAY[HsNo] OF INTEGER;
+    QlastLow,QlastHigh: ARRAY[HsNo] OF DOUBLE;
+
+
+
+
+
+
+
+
+
+PROCEDURE MakeRingBuffer ( ExpLen:INTEGER; VAR H:HIRec );
+
+VAR SpaceNeeded,SliceSize:INTEGER;     MemPos:PTR;
+FUNCTION malloc(size:IMMEDIATE INTEGER):PTR;                 EXTERNAL;
+
+BEGIN SliceSize:=RealSize*NoofHisVar;
+
+      IF ExpLen > (MaxLongInt DIV SliceSize)
+         THEN Abort('can"t configure specified RingBuffer');
+      SpaceNeeded:=ExpLen*SliceSize;
+
+      H.RB:=malloc(SpaceNeeded);
+      IF H.RB=nil THEN Abort('not enough memory for specified RingBuffer');
+
+      H.BufLen:=ExpLen;
+END;
+
+
+
+
+
+
+
+
+PROCEDURE InitPastTime;
+
+VAR Vn:HsNo;
+
+BEGIN FOR Vn:=1 TO NoofHisVar
+      DO BEGIN LastPosn[Vn]:=HBInfo.BufLen DIV 2;
+               QlastHigh[Vn]:=HBInfo.RB^[LastPosn[Vn]][Vn];
+               QlastLow[Vn]:=HBInfo.RB^[LastPosn[Vn]-1][Vn];
+         END;
+END;
+
+
+PROCEDURE ConfirmBufSize( VAR Bl:INTEGER; YPos:INTEGER );
+
+VAR Li:INTEGER;  WB:WinSetRec;
+
+BEGIN SaveState(OpWin,WB);
+      WITH OpWin DO BEGIN NullStart:=FALSE;  EraseOnExit:=TRUE; END;
+      Li:=Bl;
+      REPEAT GetInteger(OpWin,Li,7,'RING BUFFER:  Length = ',LmX,YPos);
+             IF (Li<0) OR (Li>Max_RB_Len) THEN Beep;
+      UNTIL (Li>=0) AND (Li<=Max_RB_Len);
+      Bl:=Li;
+      RestoreState(OpWin,WB);
+END;
+
+
+
+PROCEDURE WriteHistory( VAR H:HIRec; VAR mo:MPAD; time:DOUBLE );
+
+BEGIN WITH H
+      DO IF BufLen>0
+         THEN BEGIN IF BufHead=BufLen THEN BufHead:=1
+                                      ELSE BufHead:=BufHead+1;
+                    RB^[BufHead]:=mo.his;
+                    LastUpdateTime:=time;
+              END;
+END;
+
+
+
+PROCEDURE UpDateRingBuffer( VAR H:HIRec; VAR M0,M1,M2:MPAD;  t:DOUBLE );
+
+VAR ElapsTime,StartTime,Lti:DOUBLE;  NoOfSteps,i,j:INTEGER;  A,B:HVEC; OM:MPAD;
+
+BEGIN StartTime:=H.LastUpdateTime;  ElapsTime:=(t-StartTime);
+      NoOfSteps:=ROUND(ElapsTime/H.MeshStep);
+      FOR i:=1 TO NoofHisVar
+      DO BEGIN A[i]:=(4*M1.his[i]-3*M0.his[i]-M2.his[i])/ElapsTime;
+	       B[i]:=2.0*(M0.his[i]+M2.his[i]-2*M1.his[i]);
+	       B[i]:=B[i]/(ElapsTime*ElapsTime);
+	 END;
+      FOR j:=1 TO NoOfSteps
+      DO BEGIN Lti:=j*H.MeshStep;
+	       FOR i:=1 TO NoofHisVar
+	       DO OM.his[i]:=M0.his[i]+Lti*A[i]+Lti*Lti*B[i];
+	       WriteHistory(H,OM,StartTime+Lti);
+	 END;
+      M0:=M2;
+ END;
+
+
+
+
+
+
+PROCEDURE Init_RingBuffer (ExpLen:INTEGER; VAR H:HIRec; Ts,Dt:DOUBLE; C:CVEC);
+
+VAR SliceNo,i,CoLines,YPos,Nx,SOInt:INTEGER;  t:DOUBLE; PS,Ns:STRING;
+    NullHis,ThisSlice:HVEC;  Wb:WinSetRec;  NrmBgd:ColorID;
+
+BEGIN SaveState(OpWin,Wb);
+      PS:='RING BUFFER: initialising element --> ';
+      Nx:=LmX+TextWidth(PS,OpWin);
+      PS:=PS+'               ';
+      WITH OpWin
+      DO BEGIN NrmBgd:=OpWin.Bgd; MsgFillColor:=NrmBgd;
+               BoxMessages:=FALSE; CenterMessages:=FALSE;
+         END;
+      CoLines:=1+(NoofCoeffs DIV 3);    IF CoLines>5 THEN CoLines:=5;
+      YPos:=(Coeff_St_Ln+2)*NrmChrHt + CoLines*LineHt + 2*LineHt;
+      FOR i:=1 TO NoofHisVar DO NullHis[i]:=0.0;
+      IF NOT RingBufferAllocated
+         THEN BEGIN IF ExpLen>0 THEN ConfirmBufSize( ExpLen, YPos);
+		    IF ExpLen>0 THEN MakeRingBuffer( ExpLen,H)
+                                ELSE H.BufLen:=0;
+                    RingBufferAllocated:=TRUE;
+              END;
+      IF H.BufLen > 0
+      THEN BEGIN IF H.BufLen <100 
+                       THEN SOInt:=1 
+                       ELSE SOInt:=H.BufLen DIV 50;
+                 DisplayMessage(OpWin,PS,LmX,YPos);
+                 DisplayMessage(OpWin,'1',Nx,YPos);
+                 FOR SliceNo:=1 TO H.BufLen
+                 DO BEGIN IF (SliceNo MOD SOInt) =0
+                             THEN BEGIN IntegerToString(SliceNo,Ns);
+                                        DisplayMessage(OpWin,Ns,Nx,YPos);
+                                  END;
+                          IF SliceNo=H.BufLen
+                             THEN t:=Ts - H.BufLen*Dt
+                             ELSE t:=Ts+(SliceNo-H.BufLen)*Dt;
+                          ThisSlice:=NullHis;
+                          Get_History( ThisSlice,C,Trunc(t));
+                          H.RB^[SliceNo]:=ThisSlice;
+                    END;
+                 H.BufHead:=H.BufLen-1;
+		 H.LastUpdateTime:=Ts-Dt;
+		 H.MeshStep:=Dt;
+                 CalParams.MaxLag:=Dt*(H.BufLen-1);
+                 EraseMessage(OpWin,PS,LmX,YPos);
+	   END;
+       IF HBInfo.BufLen>3 THEN InitPastTime;
+       RestoreState(OpWin,Wb);
+END;
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+{****************************************************************************}
+{*                                                                          *}
+{*           USER SERVICE FUNCTIONS DECLARED FORWARD IN ITERATOR            *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+
+FUNCTION PastValue; {    (Vn: HSNO; PastTime: LONGINT ): DOUBLE     }
+
+VAR Lag,Row :INTEGER;
+    S   :STRING; 
+
+BEGIN IF HBInfo.BufLen=0
+      THEN Abort('Cant use PastValue with no R/B')
+      ELSE BEGIN Lag:=ROUND(HBInfo.LastUpdateTime)-PastTime;
+                 IF (Lag<0.0) OR (Lag>CalParams.MaxLag)
+                 THEN BEGIN PastValue:=0.0;
+                            IF Lag<0.0 THEN S:='Negative lag in PastValue !'
+                                       ELSE S:='Lag too big in PastValue ! ';
+                            Abort(S);
+                      END
+                 ELSE WITH HBInfo DO
+                      BEGIN IF Lag<BufHead
+                                THEN Row:=BufHead-Lag
+                                ELSE Row:=BufHead+BufLen-Lag;
+                            PastValue:=RB^[Row][Vn];
+                      END;
+           END;
+END;

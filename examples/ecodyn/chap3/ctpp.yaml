@@ -1,0 +1,15 @@
+# ctpp.yaml - Logistic prey + Type II predator (Ch.3)
+# C[1]=delta, C[2]=K
+# Initial state set by Get_Initial_State (F=K, C=0.001)
+results: ctpp_out.mx
+params: ""
+dt: 0.05
+start_time: 0.0
+output_interval: 0.2
+halt_time: 200.0
+coefficients:
+  - 0.1
+  - 4.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 5.0

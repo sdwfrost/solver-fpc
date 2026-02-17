@@ -1,0 +1,42 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                                 NC-T2H.DEF                               *}
+{*                                                                          *}
+{* SOLVER definition file for three-level nutrient cycling model with       *}
+{* linear primary producer uptake and Holling type II herbivore response.   *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Gradient(VAR G:SVEC; S:SVEC; Co:CVEC; t:DOUBLE );
+var P,H,R,U,Rmx,dh:double;
+BEGIN P:=S[1]; H:=S[2]; Rmx:=Co[1]; dh:=Co[2];
+      R:=Rmx-P-H; U:=ah*P/(P+P0);
+      G[1]:=(ap*R-dp)*P - U*H;
+      G[2]:=(U-dh)*H
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; C:CVEC; t:DOUBLE );
+BEGIN with memo do
+      BEGIN his[1]:=0.0;
+            plt[1]:=CS[1]; plt[2]:=CS[2];
+            opt[1]:=CS[1]; opt[2]:=CS[2]; 
+      END;
+END;

@@ -1,0 +1,19 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            DEL-LOG.CON                             **}
+{**                                                                    **}
+{**               Constant file for delay-logistic model               **}
+{**                   dx(t)/dt = rx(t)[1-x(t-tau)/K]                   **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:24/12/92   **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 3;
+       RingBufLen   = 1000;
+

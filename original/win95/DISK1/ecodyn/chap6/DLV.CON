@@ -1,0 +1,40 @@
+{************************************************************************}
+{**                                                                    **}
+{**                               DLV.CON                              **}
+{**                                                                    **}
+{**         SOLVER constant file for predator-prey model               **}
+{**     with logistic prey and linear predator functional response     **}
+{**   dF/dt=(r[1-F/K]- alpha.C)F          dC/dt=(eps.alpha.F - delta)C **}
+{**                                                                    **}
+{**  State Variables S[1] <--- F     Prey numbers                      **}
+{**                  S[2] <--- C     Predator numbers                  **}
+{**                                                                    **}
+{**  Coefficients    C[1] <--- K     Prey carrying capacity            **}
+{**                                                                    **}
+{**  Constants       eps(0.1)        Prey per predator offspring       **}
+{**                  r(1)            Prey intrinsic growth rate        **}
+{**                  delta(0.1)      Predator per-capita mortality     **}
+{**                  alpha(1)        Attack rate                       **}
+{**                                                                    **}
+{**  Outputs(File)   opt[1] <--- F                                     **}
+{**                  opt[2] <--- E                                     **}
+{**         (Screen) plt[1] <--- F                                     **}
+{**                  plt[2] <--- E                                     **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:29/8/96    **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 2;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 1;
+       RingBufLen   = 0;
+
+
+       eps=0.1;
+       r=1.0;
+       delta=0.1;
+       alpha=1;

@@ -1,0 +1,20 @@
+{************************************************************************}
+{**                                                                    **}
+{**                              IGKM.CON                              **}
+{**                                                                    **}
+{**      SOLVER constant file for Kooijman-Metz individual model       **}
+{**                                                                    **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:13/3/95    **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 2;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;
+
+

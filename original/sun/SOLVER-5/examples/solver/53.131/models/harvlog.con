@@ -1,0 +1,19 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            HARVLOG.CON                             **}
+{**                                                                    **}
+{**               Constant file for harvested logistic model           **}
+{**                       dx/dt = rx(1-x/K)-Y                          **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:17/2/93    **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 3;
+       RingBufLen   = 0;
+

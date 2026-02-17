@@ -1,0 +1,31 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                                 LOGMAP.IDF                                *}
+{*                                                                           *}
+{*                  ITERATOR definition file for logistic map                *}
+{*                                                                           *}
+{*****************************************************************************}
+
+PROCEDURE Get_History( VAR H:HVEC; C:CVEC; t:DOUBLE);
+BEGIN {no history to initialise} END;
+
+
+PROCEDURE Get_Initial_State( VAR I_St:SVEC; C:CVEC);
+BEGIN I_St[1]:=n0 END;
+
+
+PROCEDURE Get_Next(VAR Next:SVEC;  CurState:SVEC; C:CVEC; t:DOUBLE);
+VAR n,b:DOUBLE;
+BEGIN n:=CurState[1]; b:=C[1];
+     Next[1]:=b*n*(1-a*n);
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC;  C:CVEC; t:DOUBLE);
+BEGIN WITH memo 
+      DO BEGIN his[1]:=0.0;  {avoids uninitialised variable}
+               opt[1]:=S[1];
+               plt[1]:=S[1];
+         END;
+END;

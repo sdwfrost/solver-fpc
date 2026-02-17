@@ -1,0 +1,62 @@
+{************************************************************************}
+{**                                                                    **}
+{**                             CoREP.DEF                              **}
+{**                                                                    **}
+{**  Solver definition file for cohort survival & reproduction model   **}
+{**      dN(a)/da = -Delta(a)*N(a)     dB/da = Fec(a)*N(a)             **}
+{**                                                                    **}
+{**   The model has one fixed parameter,power, and three variable      **}
+{**   parameters a0=Coeffs[1], aM=Coeffs[2], and Beta=Coeffs[3].       **}
+{**   The per capita mortality rate Delta(a) is given by               **}
+{**                Delta(a) = (power/a0)*(a/a0)^(power-1)              **}
+{**   where the operator ^ means "raised to the power".                **}
+{**   The per capita fecundity is defined by                           **}
+{**            IF a<aM THEN Fec=0 ELSE Fec=Beta                        **}
+{************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( Var Initial_State:SVEC; Coeffs:CVEC );
+BEGIN  Initial_State[1]:=1.0;  Initial_State[2]:=0.0;
+END;
+
+
+FUNCTION Delta(a,a0:DOUBLE; power:INTEGER ):DOUBLE;
+VAR del:DOUBLE; i:INTEGER;
+BEGIN IF power<1 THEN power:=1;
+      IF power>10 THEN power:=10;
+      del:=power/a0;
+      FOR i:=1 TO power-1 do del:=del*a/a0;
+      Delta:=del;
+END;
+
+
+PROCEDURE Get_Gradient(VAR Grad:SVEC; State:SVEC; Coeffs:CVEC; t:DOUBLE);
+VAR age,dNda,dBda,Beta,Fec,N,a0,aM:DOUBLE;
+BEGIN a0:=Coeffs[1];  aM:=Coeffs[2];  Beta:=Coeffs[3];
+      age:=t;  N:=State[1];
+      IF age<aM THEN Fec:=0.0 ELSE Fec:=Beta;
+      dNda:=-Delta(age,a0,power)*N;
+      dBda:=Fec*N;
+      IF N>1E-10 THEN BEGIN Grad[1]:=dNda; Grad[2]:=dBda END
+                 ELSE BEGIN Grad[1]:=0.0;  Grad[2]:=0.0; END;
+
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+BEGIN WITH memo DO
+      BEGIN Opt[1]:=State[1];  Opt[2]:=State[2];
+            Plt[1]:=State[1];  Plt[2]:=State[2];
+            His[1]:=0.0;
+      END;
+END;
+

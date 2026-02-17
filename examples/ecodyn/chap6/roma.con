@@ -1,0 +1,45 @@
+{************************************************************************}
+{**                                                                    **}
+{**                               ROMA.CON                             **}
+{**                                                                    **}
+{**         SOLVER constant file for predator-prey model               **}
+{**     with logistic prey and type II predator functional response    **}
+{**   dF/dt=rF[1-F/K]- U(F)C          dC/dt=(eps.U(F) - delta)C        **}
+{**                      U=Um F/(F+Fh)                                 **} 
+{**                                                                    **}
+{**  State Variables S[1] <--- F     Prey numbers                      **}
+{**                  S[2] <--- C     Predator numbers                  **}
+{**                                                                    **}
+{**  Coefficients    C[1] <--- K     Prey carrying capacity            **}
+{**                                                                    **}
+{**  Constants       eps(0.1)        Prey per predator offspring       **}
+{**                  r(0.1)          Prey intrinsic growth rate        **}
+{**                  delta(0.1)      Predator per-capita mortality     **}
+{**                  Um(5)           Max uptake rate                   **}
+{**                  Fh(1)           Half Saturation food population   **}
+{**                                                                    **}
+{**  Outputs(File)   opt[1] <--- F                                     **}
+{**                  opt[2] <--- E                                     **}
+{**         (Screen) plt[1] <--- F                                     **}
+{**                  plt[2] <--- E                                     **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:29/8/96    **}
+{************************************************************************}
+
+
+
+CONST  NoofStaVar   = 2;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 1;
+       RingBufLen   = 0;
+
+
+       eps=0.1;
+       r=0.1;
+       delta=0.1;
+       Um=5.0;
+       Fh=1.0;
+       
+       

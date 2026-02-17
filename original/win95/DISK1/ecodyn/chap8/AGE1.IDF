@@ -1,0 +1,57 @@
+{************************************************************************}
+{*                                                                      *}
+{*                              AGE1.IDF                                *}
+{*                                                                      *}
+{*                      ITERATOR definition file                        *}
+{*                                                                      *}
+{************************************************************************}
+VAR XiA:ARRAY[1..NoofStaVar]   of DOUBLE; 
+    San :ARRAY[1..NoofStaVar+1] of DOUBLE;
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeff:CVEC; time:LONGINT );
+BEGIN END;
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeff:CVEC );
+VAR i,j,p:INTEGER; a,ap,an:DOUBLE;
+BEGIN p:=ROUND(Coeff[2]); if p<0 then p:=0; 
+      San[1]:=1.0;
+      FOR i:=1 TO NoofStaVar 
+      DO BEGIN a:=i-1; 
+               if (a>=40) and (a<=60) then Initial_State[i]:=1
+                                      else Initial_State[i]:=0.0;
+               if p=0 then XiA[i]:=1.0
+                      else begin an:=a+1; 
+                                 ap:=1; 
+                                 for j:=1 to p do ap:=ap*(an/A0);
+                                 San[i+1]:=exp(-ap);
+                                 XiA[i]:=San[i+1]/San[i];
+                           end; 
+         END;
+END;
+
+
+PROCEDURE Get_Next( VAR NextValue:SVEC; CurState:SVEC;
+                                              Coeffs:CVEC; time:LONGINT );
+VAR R:DOUBLE;  i:INTEGER;
+BEGIN R:=Coeffs[1]; 
+      NextValue[1]:=R;
+      FOR i:=2 TO NoofStaVar
+        DO NextValue[i]:=XiA[i-1]*CurState[i-1];
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CurState:SVEC;
+                                               Coeff:CVEC; time:LONGINT );
+VAR i:INTEGER; TotPop:DOUBLE;
+BEGIN WITH memo DO
+      BEGIN TotPop:=0.0;  
+            FOR i:=1 TO NoofStaVar 
+              DO TotPop:=TotPop+CurState[i];
+            plt[1]:=TotPop;
+            opt[1]:=TotPop;
+      END;
+END;

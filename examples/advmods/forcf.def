@@ -1,0 +1,56 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            FORCF.DEF                               **}
+{**                                                                    **}
+{**      SOLVER definition file for Holling Disc Equation model        **}
+{**                     dp/dt=(1/tauE)*(1-p)-F*Vs*p                    **}
+{**                                                                    **}
+{**   The model has one "fixed" parameter (Vs=1.0) and two variable    **}
+{**   parameters TauE=C[1] and F (Food abundance)=C[2]                 **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 17/2/95    **}
+{**                                                                    **}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  {no history to initialise - do nothing}
+END;
+
+PROCEDURE Get_Initial_State( Var Initial_State:SVEC; Coeffs:CVEC );
+BEGIN  Initial_State[1]:=1.0;
+END;
+
+
+
+
+PROCEDURE Get_Gradient(VAR Gradient:SVEC;State:SVEC;Coeffs:CVEC;t:DOUBLE );
+
+VAR p,dpdt,tauE,Vs,F:DOUBLE;
+
+BEGIN  p:=State[1]; 
+       TauE:=Coeffs[1]; F:=Coeffs[2]; Vs:=1.0;  
+
+       dpdt:=(1/TauE)*(1-p)-F*Vs*p;
+       
+       Gradient[1]:=dpdt;
+END;
+
+
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR p,Vs,F,U,Amp,Tcycle:DOUBLE;
+
+BEGIN p:=State[1]; F:=Coeffs[2];  Vs:=1.0;
+      U:=F*Vs*p;
+      WITH memo DO
+      BEGIN Opt[1]:=p; Opt[2]:=U; 
+            Plt[1]:=p; Plt[2]:=U;
+            His[1]:=0.0;         {this doesnt do anything in the model  }
+                                 {but it avoids an uninitialied variable}  
+      END;
+END;
+

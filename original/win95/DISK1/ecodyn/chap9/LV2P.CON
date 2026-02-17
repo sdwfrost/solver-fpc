@@ -1,0 +1,41 @@
+{************************************************************************}
+{**                                                                    **}
+{**                             LV2P.DEF                               **}
+{**                                                                    **}
+{**   Solver constant file for two-linked-patch Lotka-Volterra Model   **}
+{**                                                                    **}
+{**   State Variables: S[1] <--- Fa  Patch A prey population           **}
+{**                    S[2] <--- Ca  Patch A predator population       **}
+{**                    S[3] <--- Fb  Patch B prey population           **}
+{**                    S[4] <--- Cb  Patch B predator population       **}
+{**                                                                    **}
+{**   Coefficients     C[1] <--- AlphaA  Patch A intrinsic growth rate **}
+{**                    C[2] <--- AlphaB  Patch B intrinsic growth rate **}
+{**                    C[3] <--- sigma   Patch linkage parameter       **}
+{**                                                                    **}
+{**   Outputs (Screen) Plt[1] <- Ca                                    **}
+{**                    Plt[2] <- Cb                                    **}
+{**           (File)   Opt[1] <- Fa                                    **}
+{**                    Opt[2] <- Ca                                    **}
+{**                    Opt[3] <- Fb                                    **}
+{**                    Opt[4] <- Cb                                    **}
+{**                                                                    **}
+{**   Constants        beta  (1.0)   Predator attack rate              **}
+{**                    delta (0.1)   Predator death rate               **}
+{**                    eps   (0.1)   Prey-predator conversion          **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 4;
+       NoofHisVar   = 1;
+       NoofOptVar   = 4;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 3;
+       RingBufLen   = 0;
+
+     
+
+       beta=1.0;
+       delta=0.1;
+       eps=0.1;

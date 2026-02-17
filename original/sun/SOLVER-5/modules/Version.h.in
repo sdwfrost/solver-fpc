@@ -1,0 +1,17 @@
+{******************************************************************************}
+{*                                                                            *}
+{*                               Version.h.in                                 *}
+{*                                                                            *}
+{******************************************************************************}
+{*                                                                            *}
+{*                       Version of Solver Release.                           *}
+{*                                                                            *}
+{* This file is normally processed by the top-level Makefile to create the    *}
+{* file 'version.h' for inclusion in 'TurboP.def'.  This creates the GLOBAL   *}
+{* variable 'Version' for use in other modules.                               *}
+{*                                                                            *}
+{******************************************************************************}
+
+CONST
+	Version = 'SYS_SOLVER_VER';
+

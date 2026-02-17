@@ -1,0 +1,54 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            LF-MMP.DEF                              **}
+{**                                                                    **}
+{** Definition file for PP model with logistic prey & type 1 predator  **}
+{** dF/dt = rF(1-F/K) - U(F)E                      dE/dt = U(F)E - mE  **}
+{**                                                                    **}
+{** where U(F) = Imax/(1+F0/F)                                         **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 25/12/92   **}
+{**                                                                    **}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  {no history to initialise - do nothing}
+END;
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+BEGIN  {leave initialisation until run-time}
+END;
+
+
+
+
+PROCEDURE Get_Gradient( VAR Gradient:SVEC; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR F,E,U,dFdt,dEdt,m,Imax,K:DOUBLE;
+
+BEGIN  K:=Coeffs[1];  Imax:=Coeffs[2];  m:=Coeffs[3]; 
+       F:=State[1];   E:=State[2];
+       U:=Imax/(1+F0/F);
+       dFdt:=r*F*(1-F/K) - U*E;
+       dEdt:=U*E - m*E;
+       Gradient[1]:=dFdt;
+       Gradient[2]:=dEdt;
+END;
+
+
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR F,E:DOUBLE;
+
+BEGIN F:=State[1];  E:=State[2];
+      WITH memo DO
+      BEGIN opt[1]:=F;  opt[2]:=E;
+            plt[1]:=F;  plt[2]:=E;
+            his[1]:=0.0;         {this doesnt do anything in the model  }
+                                 {but it avoids an uninitialied variable}  
+      END;
+END;

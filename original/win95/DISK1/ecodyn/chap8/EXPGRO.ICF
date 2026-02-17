@@ -1,0 +1,30 @@
+{************************************************************************}
+{*                                                                      *}
+{*                            EXPGRO.ICF                                *}
+{*                                                                      *}
+{*                       ITERATOR constant file                         *}
+{*                                                                      *}
+{* State Variables:   S[1]......S[100]  ---> Na,t                       *}
+{*                    S[101]....S[200]  ---> Wa,t                       *}
+{* Coefficients:      C[1]              ---> Theta                      *}
+{*                    C[2]              ---> m                          *}
+{* Constants          wR(0.01)          ---> Weight of a recruit        *}
+{*                    epsilon(5)        ---> Relative offspring cost    *}
+{*                    N0(1)             ---> Initial value of N0,0      *}
+{*                    Xi0(0.95)         ---> Age-class survival         *}
+{************************************************************************}
+
+
+CONST  NoofAgeClass = 100;
+
+       NoofStaVar=2*NoofAgeClass;
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 2;    
+       RingBufLen   = 0;
+
+       wR      =0.01;
+       epsilon =5.0; 
+       N0      =1;
+       Xi0     =0.95; 

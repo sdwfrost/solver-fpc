@@ -1,0 +1,19 @@
+{************************************************************************}
+{**                                                                    **}
+{**                              PHC.CON                               **}
+{**                                                                    **}
+{**      Constant file for 3-level L-V model with logistic prey        **}
+{**  dP/dt = rP(1-P/K) - aPH   dH/dt = aPH - bCH   dCdt:=bCH-mC        **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:5/3/93     **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 3;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 3;
+       NoofPltVar   = 3;
+       NoofCoeffs   = 5;
+       RingBufLen   = 0;
+

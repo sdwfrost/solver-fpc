@@ -1,0 +1,30 @@
+{************************************************************************}
+{*                                                                      *}
+{*                               LGDD.ICF                               *}
+{*                                                                      *}
+{*                ITERATOR constant file for spatial model              *} 
+{*              with logistic growth and diffusive dispersal            *}
+{*                                                                      *}
+{*  State Variables:  S[i] <---- N[i]      i=1..500                     *}
+{*                                                                      *}
+{*  Coefficients:     C[1] <---- nm  (tent distribution half-width)     *}
+{*                    C[2] <---- gamma (logistic growth factor)         *}
+{*                    C[3] <---- if t=C[3] then distribution is dumped  *}
+{*                               to MxFile 'dist.mx'                    *}
+{*                                                                      *}
+{*  Output (screen) : Use VectorPlot mode to view distribution          *}
+{*          (file)  : See C[3] above                                    *}                  
+{*                                                                      *}
+{*  Notes 1) gamma = exp(-r.delta a) so gamma < 1                       *}
+{*                                                                      *}
+{************************************************************************}
+
+CONST  MaxDisp=100;  
+
+       NoofStaVar   = 400;
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 3;
+       RingBufLen   = 0;
+       K0=1.0;

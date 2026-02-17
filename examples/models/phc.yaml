@@ -1,0 +1,21 @@
+# phc.yaml - Plant-Herbivore-Carnivore (3-level food chain)
+# C[1]=r, C[2]=K, C[3]=a, C[4]=b, C[5]=m
+results: phc_out.mx
+params: ""
+dt: 0.05
+start_time: 0.0
+output_interval: 0.2
+halt_time: 200.0
+coefficients:
+  - 1.0
+  - 50.0
+  - 0.1
+  - 0.05
+  - 0.3
+initial_state:
+  - 20.0
+  - 5.0
+  - 2.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 55.0

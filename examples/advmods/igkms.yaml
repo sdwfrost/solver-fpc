@@ -1,0 +1,15 @@
+# igkms.yaml - Kooijman-Metz with survival and reproduction
+# C[1]=F/Fh, C[2]=kappa
+# Initial state set by Get_Initial_State (4 state variables)
+results: igkms_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.1
+halt_time: 10.0
+coefficients:
+  - 2.0
+  - 0.8
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 1.2

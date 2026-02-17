@@ -1,0 +1,55 @@
+{************************************************************************}
+{*                                                                      *}
+{*                           BARNACLE.IDF                               *}
+{*                                                                      *}
+{*                      ITERATOR definition file                        *}
+{*                                                                      *}
+{************************************************************************}
+VAR CA:ARRAY[1..NoofStaVar] of DOUBLE;
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:LONGINT );
+BEGIN END;
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+VAR i:INTEGER; GrRate:DOUBLE;
+BEGIN GrRate:=Coeffs[3];  
+      FOR i:=1 TO NoofStaVar 
+        DO BEGIN Initial_State[i]:=0.0;
+                 IF i=1 THEN CA[i]:=A0
+                        ELSE CA[i]:=GrRate*CA[i-1];
+           END;
+END;
+
+
+PROCEDURE Get_Next( VAR NextValue:SVEC; CurState:SVEC;
+                                              Coeffs:CVEC; time:LONGINT );
+VAR SetRate,Surv,OccArea:DOUBLE;  i:INTEGER;
+BEGIN SetRate:=Coeffs[1]; Surv:=Coeffs[2];  
+      OccArea:=0.0;
+      FOR i:=1 TO NoofStaVar
+          DO OccArea:=OccArea+CurState[i]*CA[i];
+      NextValue[1]:=SetRate*(1-OccArea);
+      IF NextValue[1]<0.0 THEN NextValue[1]:=0.0;
+      FOR i:=2 TO NoofStaVar
+        DO NextValue[i]:=Surv*CurState[i-1];
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CurState:SVEC;
+                                               Coeffs:CVEC; time:LONGINT );
+VAR i:INTEGER; GrRate,OccArea,TotPop:DOUBLE;
+BEGIN GrRate:=Coeffs[2];
+      WITH memo DO
+      BEGIN OccArea:=0.0; TotPop:=0.0;  
+            FOR i:=1 TO NoofStaVar 
+              DO BEGIN OccArea:=OccArea+CurState[i]*CA[i];
+                       TotPop:=TotPop+CurState[i];
+                 END;
+            plt[1]:=OccArea;  plt[2]:=TotPop;
+            opt[1]:=OccArea;  opt[2]:=TotPop;
+      END;
+END;

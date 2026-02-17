@@ -1,0 +1,26 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                               SOLVINT.EUL                                 *}
+{*                                                                           *}
+{*****************************************************************************}
+{*                                                                           *}
+{*        Raw Euler integration alogorithm for SOLVER Rev 4+                 *}
+{*        Signals time inc size and position of current gradient             *}
+{*        evaluation within time inc. via global record CurIncInfo.          *}
+{*                                                                           *}
+{*      COPY to SOLVINT.SLV to for inclusion in next SOLVER compile          *}
+{*                                                                           *}
+{*****************************************************************************}
+
+
+CONST method = 'Euler';
+
+
+PROCEDURE GET_AVERAGE_GRAD( VAR G,S:SVEC; t,dt:DOUBLE; C:CVEC );
+
+BEGIN CurIncInfo.TimeStep:=dt;
+      CurIncInfo.EvalPnt:=IncStart;
+
+      Get_Gradient(G,S,C,t); 
+END;
+

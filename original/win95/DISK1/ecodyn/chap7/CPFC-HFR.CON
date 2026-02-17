@@ -1,0 +1,39 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                                CPFC-HFR.CON                              *}
+{*                                                                          *}
+{* SOLVER constant file for three-level constant production foodchain       *}
+{* with Holling type II trophic interactions.                               *}
+{*                                                                          *}
+{* State Variables:  S[1] <--> P (Plant biomass)                            *}
+{*                   S[2] <--> H (Herbivore biomass)                        *}
+{*                   S[3] <--> C (Carnivore biomass)                        *}
+{*                                                                          *}
+{* Parameters: C[1] <--- Phi (primary production rate)                      *}
+{*             C[2] <--- dc  (Carnivore per-capita mortality)               *}
+{*                                                                          *}
+{* Constants: ah (1)   = alpha_h (herbivore maximum uptake rate)            *}
+{*            ac (1)   = alpha_c (carnivore maximum uptake rate)            *}
+{*            P0 (1)   = (herbivore half-saturation plant biomass)          *}
+{*            H0 (1)   = (carnivore half-saturation herbivore biomass)      *}
+{*            dp (0.1) = (plant per-capita mortality rate)                  *}
+{*            dh (0.1) = (herbivore per-capita mortality rate)              *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+
+CONST  NoofStaVar   = 3;
+       NoofHisVar   = 1;
+       NoofOptVar   = 3;
+       NoofPltVar   = 3;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;
+
+
+                 dp=0.1;      
+       ah=1.0;   dh=0.1;   P0=1.0;
+       ac=1.0;             H0=1.0;
+
+     
+       

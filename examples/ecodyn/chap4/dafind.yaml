@@ -1,0 +1,15 @@
+# dafind.yaml - Growth-reproduction model (Ch.4)
+# C[1]=thetaA, C[2]=ro/roh
+# Initial state set by Get_Initial_State (Body=1, Gonad=0)
+results: dafind_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.1
+halt_time: 10.0
+coefficients:
+  - 0.5
+  - 2.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 2.0

@@ -1,0 +1,16 @@
+# logslv.yaml - Simple logistic (advanced)
+# C[1]=r, C[2]=K
+results: logslv_out.mx
+params: ""
+dt: 0.1
+start_time: 0.0
+output_interval: 0.1
+halt_time: 15.0
+coefficients:
+  - 1.0
+  - 100.0
+initial_state:
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 110.0

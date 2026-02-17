@@ -1,0 +1,59 @@
+			Simplified sea-loch tool
+			========================
+
+PLEASE READ THESE NOTES BEFORE USE.
+
+The files which should be present in the directory sfw\ecodyn\sealoch after installation are as follows:
+	define.exe
+	plot.exe
+        simp.exe
+	external.drv
+        lorne.drv
+        sea.drv
+	creran.ist
+	creran.pr
+	standard.int
+
+The sealoch model is delivered as an executable simp.exe which was compiled
+using a customized version of DOS SOLVER and is run automatically from the
+Run Tool which appears by double clicking on the file define.exe in the 
+file manager.
+
+All parameters, driving functions etc. are input via MxFiles.  A run requires
+the presence of the following files in the same directory as simp.exe:
+	external.drv - driving function file
+	creran.ist - standard initial conditions file
+	standard.int - file containing senesible integration parameters
+        <runname>.pr - parameter file which is defined by the user
+
+The Run Tool (define.exe) is used to define the parameter file <runname>.pr 
+- by opening and editing a previous .pr file (creran.pr is supplied as a 
+standard parameter file).  There are separate pages containing lists of 
+physical parameters, phytoplankton etc.  After defining a new .pr file, the 
+run is carried out by clicking the 'RUN' button on the Run Tool control panel. 
+
+The sealoch model runs for a number of years specified by the user outputting 
+only the day number to the screen.  It then outputs the results of a complete
+year to the file <runname>.opt.
+
+The executable plot.exe can be used to compare and print different .opt files.
+
+ N.B.
+=====
+   1. The model is supplied with two sets of standard driving functions:
+	
+	lorne.drv - driving functions suitable for a loch which opens 
+	onto another loch (e.g. Creran & Etive which both open onto the
+	Firth of Lorne)
+        
+	sea.drv - driving functions suitable for a loch which opens onto 
+	the open sea (e.g. Ardbhair)
+      
+   Before running the model the user must assess which of these driving
+   function files is most appropriate and copy it to external.drv which
+   is automatically used by the model.
+
+   2.  Another important point not mentioned in the text book is that the
+   phytoplankton washout retention factor of Loch Ardbhair is equal to 1.
+   (For all the other examples it is equal to 0.5). 
+      

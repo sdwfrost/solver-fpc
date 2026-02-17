@@ -1,0 +1,58 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                  DAFIND.DEF                          *}
+{*                                                                      *}
+{*              SOLVER definition file for growht-reprodution           *}
+{*                model with type  II functional response               *}
+{*                & allocation of assimilate to reproducton             *}
+{*                                                                      *}
+{************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR I_S:SVEC; Coeffs:CVEC );
+BEGIN I_S[1]:=1; I_S[2]:=0;
+END;
+
+
+
+PROCEDURE Get_Gradient(VAR G:SVEC; S:SVEC; C:CVEC; t:DOUBLE );
+var W,Wg,thetaA,ro_roh,A,dWda,dWgda,Wp:double;
+
+BEGIN W:=S[1]; Wg:=S[2]; thetaA:=C[1]; ro_roh:=C[2];
+      if (W>0) then
+         Wp:=exp((2/3)*ln(W))
+      else Wp:=0;
+      A:=(Xiw*Wp)*ro_roh/(ro_roh+1);
+      dWda:=(1-thetaA)*A-mu*W;
+      if (Wg<Wgm) then
+          dWgda:=thetaA*A
+      else dWgda:=0;
+      G[1]:=dWda;
+      G[2]:=dWgda;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; C:CVEC; t:DOUBLE );
+var thetaA,A,W,ro_roh,Wg,beta,Wp:double;
+BEGIN W:=CS[1]; Wg:=CS[2]; thetaA:=C[1]; ro_roh:=C[2];
+      if (W>0) then
+         Wp:=exp((2/3)*ln(W))
+      else Wp:=0;
+      A:=(Xiw*Wp)*ro_roh/(ro_roh+1);
+      if (Wg<Wgm) then
+         beta:=0
+      else beta:=thetaA*A/wb;
+      with memo
+      do begin opt[1]:=W; plt[1]:=W; his[1]:=0.0;
+               opt[2]:=Wg; plt[2]:=Wg;
+               opt[3]:=beta; plt[3]:=beta;
+         end;
+END;

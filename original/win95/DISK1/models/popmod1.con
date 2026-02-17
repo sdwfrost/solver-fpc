@@ -1,0 +1,19 @@
+{************************************************************************}
+{**                                                                    **}
+{**                           POPMOD1.CON                              **}
+{**                                                                    **}
+{**            Constant file for simple birth and death model          **}
+{**                        dN/dt = (Beta - Delta)N                     **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:2/1/93     **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;
+

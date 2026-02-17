@@ -1,0 +1,32 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                                                      *}
+{*                                                                      *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeff:CVEC; time:LONGINT );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeff:CVEC );
+BEGIN
+END;
+
+
+PROCEDURE Get_Next( VAR NextValue:ESVEC; CurState:SVEC;
+                                              Coeffs:CVEC; time:LONGINT );
+
+BEGIN
+END;
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CurState:SVEC;
+                                               Coeff:CVEC; time:LONGINT );
+
+BEGIN
+END;

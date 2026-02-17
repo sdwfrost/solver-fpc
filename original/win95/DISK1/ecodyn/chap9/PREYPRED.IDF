@@ -1,0 +1,74 @@
+{************************************************************************}
+{*                                                                      *}
+{*                              PREYPRED.IDF                            *}
+{*                                                                      *}
+{*      ITERATOR definition file for spatial prey-predator model        *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+VAR Norm: DOUBLE; MxD:INTEGER;
+   
+
+
+PROCEDURE Get_History( VAR H:HVEC; Co:CVEC; t:LONGINT );
+BEGIN H[1]:=0.0;
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR I_S:SVEC; Co:CVEC );
+VAR i,mp,nm:INTEGER; K,alpha,sum:DOUBLE;
+BEGIN alpha:=Co[2]; nm:=trunc(1/alpha);  MxD:=nm;
+      Norm := 1/(nm+(1-alpha*nm)*(nm+1));
+      K:=Co[1]; mp:=(NoOfNodes+1) DIV 2;
+      for i:=1 to NoOfNodes
+      do begin I_S[i]:=0.0;
+               I_S[i+NoOfNodes]:=K; 
+         end;
+      I_S[mp]:=0.1;    
+END;
+
+
+PROCEDURE Get_Next( VAR NV:SVEC; CS:SVEC; Co:CVEC; t:LONGINT );
+VAR K,Kp,rp,phi,Ft,Ftp,Ctp,Ct,XiN,Dj,alpha:DOUBLE; i,j,ts:INTEGER;
+    NC:ARRAY[1..NoOfNodes] of DOUBLE;
+BEGIN K:=Co[1]; alpha:=Co[2];
+      for i:=1 to NoOfNodes 
+      do begin Ct:=CS[i]; Ft:=CS[i+NoOfNodes];
+               if Ct>Co[3] then XiN:=Xi else XiN:=0.5*Xi;
+               phi:=Um*Ct/(1+Ft); rp:=r-phi; Kp:=K*rp/r;
+               if rp=0.0 then Ftp:=K*Ft/(K+r*Ft)
+                         else Ftp:=Kp*Ft/(Ft+(Kp-Ft)*exp(-rp));
+               Ctp:=XiN*Ct+(eps*phi*K/r)*(rp+ln(Ft/Ftp));
+               NC[i]:=Ctp;
+               NV[i]:=0.0;
+               NV[i+NoOfNodes]:=Ftp;
+      end;
+      for i:=1 to NoOfNodes
+      do for j:=-MxD to MxD 
+         do begin if (i+j)<1 then ts:=1-i-j
+                  else if (i+j)>NoOfNodes then ts:= 2*NoOfNodes+1-i-j
+                                          else ts:=i+j;
+                  Dj:=Norm*(1-alpha*abs(j));
+                  NV[ts]:=NV[ts]+NC[i]*Dj;
+            end;
+END;
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; Co:CVEC; t:LONGINT );
+VAR f:MxFilid; i:INTEGER; dumptime:INTEGER;  fn:STRING;
+BEGIN WITH memo DO
+      BEGIN his[1]:=0.0;
+            plt[1]:=CS[NoOfNodes-30]; plt[2]:=CS[NoOfNodes-10];
+            opt[1]:=CS[NoOfNodes-30]; plt[2]:=CS[NoOfNodes-10];
+      END;
+      dumptime:=round(Co[4]); fn:='dist.mx';
+      if t=dumptime
+      then begin NewMX(f,fn,2);
+                 for i:=1 to NoofStaVar
+                     do begin WriteElement(f,i,1,i);
+                              WriteElement(f,i,2,CS[i]);
+                        end;
+                 CloseMX(f);
+           end;
+END;

@@ -1,0 +1,429 @@
+{**************************************************************************}
+{*                                                                        *}
+{*            minimal fish model, Gurney & Broekhuizen, 6/7/92            *}
+{*            QUIN6.def                                                   *}
+{*                                                                        *}
+{*  AUTHOR: N. BROEKHUIZEN                      LAST UPDATE:  18/1/93     *}
+{*                                                                        *}
+{**************************************************************************}
+
+
+
+{*c[1] =7 c[2]=11 c[3]=1 c[4],c[5]= ~0.97  c[6]=~0.92  *)
+
+
+
+
+
+{**************************************************************************}
+
+
+
+{**********************************************************************}
+{*                                                                    *}
+{*                  DEFINED FORWARD IN SOLVSWCH.INC                   *}
+{*                                                                    *}
+{**********************************************************************}
+
+
+
+FUNCTION RforS(strct:DOUBLE):DOUBLE;
+BEGIN
+  RforS:=(1-P.Sscl)*strct/P.Sscl;
+END;
+
+
+FUNCTION LforS(strct:DOUBLE):DOUBLE;
+var temp:DOUBLE;
+BEGIN
+  LforS:=hat(strct/(P.Sscl*P.Lscl),1/P.Lind);
+END;
+
+
+FUNCTION SforL(len:DOUBLE):DOUBLE;
+BEGIN
+  SforL:=P.Sscl*P.Lscl*hat(len,P.Lind);
+END;
+
+
+FUNCTION Tau(strct,res:DOUBLE):REAL;
+{*CALCULTES HANDLING TIME*}
+
+VAR   hunger:DOUBLE;
+
+BEGIN
+  hunger:=1;
+  IF Switch_State(6)=FALSE
+    THEN
+      BEGIN
+        hunger:=P.Tlo;
+        IF Switch_State(5)=FALSE
+          THEN
+            hunger:=P.Thi;
+      END;
+  Tau:=hunger*hat(10,-0.035*P.tmtr)*P.Tscl/hat(strct,P.Tind);
+END;
+
+
+FUNCTION Vlm(strct,res:DOUBLE):DOUBLE;
+{*CALCULATES MAX POTENTIAL SEARCH VOL*}
+VAR RelRes:DOUBLE;
+    vol   :DOUBLE;
+    scale :DOUBLE;
+
+BEGIN
+  RelRes:=res/RforS(strct);
+  scale:=1.0;
+  vol:=scale*P.Vscl*hat(strct,P.Vind);
+  IF RelRes<0.99
+    THEN
+      vol:=vol;
+  Vlm:=vol;
+END;
+
+
+
+
+
+PROCEDURE Ind_Uptake(food:DOUBLE;fsh:FishRec; var foodup:DOUBLE);
+{* individ gross consumption rate *}
+{* food measured in mg            *}
+
+var  TotFd           :DOUBLE;
+     inv_vol         :DOUBLE;
+     Th              :DOUBLE;
+     Amax            :DOUBLE;
+
+BEGIN
+  Th:=Tau(fsh.S,fsh.R);
+  Amax:=1/Th;
+  TotFd:=food/fsh.N;
+  IF Switch_State(6)=TRUE
+    THEN
+      IF Switch_State(9)=TRUE
+        THEN foodup:=TotFd
+        ELSE foodup:=Amax;
+  IF ((Switch_State(6)=FALSE) AND (Switch_State(5)=TRUE))
+    THEN
+      IF Switch_State(8)=TRUE
+        THEN foodup:=TotFd
+        ELSE foodup:=Amax;
+  IF Switch_State(5)=FALSE
+    THEN
+      IF Switch_State(10)=TRUE
+        THEN foodup:=TotFd
+        ELSE foodup:=Amax;
+
+END;
+
+
+PROCEDURE Ind_Assim(foodup:DOUBLE; fsh:FishRec; var fdassim:DOUBLE);
+{* individual net assimilation *}
+
+var  eps:DOUBLE;
+
+BEGIN
+  eps:=P.Escl*hat(fsh.S,-P.Eind);
+  IF eps>1
+    THEN eps:=1;
+  fdassim:=eps*foodup;
+END;
+
+
+
+PROCEDURE Ind_Maint(fsh:FishRec; var csts:DOUBLE);
+{* individual maintenance costs *}
+
+VAR   RelRes:DOUBLE;
+
+BEGIN
+  RelRes:=fsh.R/RforS(fsh.S);
+  IF Switch_State(5)=FALSE
+    THEN
+      csts:=P.Mlo*P.Mscl*hat(fsh.R+fsh.S,P.Mind)*exp(0.081*P.tmtr)
+    ELSE
+      csts:=P.Mscl*hat(fsh.R+fsh.S,P.Mind)*exp(0.081*P.tmtr);
+END;
+
+
+PROCEDURE Enuff_Fd(VAR net_gn:INTEGER);
+BEGIN
+  net_gn:=0;
+  IF Switch_State(6)=TRUE                     {* healthy fish               *}
+    THEN
+      IF Switch_State(9)=TRUE                 {* food limited               *}
+        THEN
+          BEGIN
+          IF Switch_State(11)=TRUE            {* fd limtd assim>natrl costs *}
+            THEN
+              net_gn:=1;
+          END
+        ELSE
+          IF Switch_State(12)=TRUE            {* time lim assim>natrl costs *}
+            THEN
+              net_gn:=1;
+
+  IF ((Switch_State(6)=FALSE) AND (Switch_State(5)=TRUE))  {* hungry fish    *}
+    THEN
+      IF Switch_State(8)=TRUE            {* food limited                     *}
+        THEN
+          BEGIN
+          IF Switch_State(11)=TRUE       {* fd limtd assim>natrl costs       *}
+            THEN
+              net_gn:=1;
+          END
+        ELSE
+          IF Switch_State(13)=TRUE       {* smll hnd time lim assim> nat csts *}
+            THEN
+              net_gn:=1;
+
+  IF (Switch_State(5)=FALSE)             {* torpid                   fish    *}
+    THEN
+      IF Switch_State(10)=TRUE           {* food limited                     *}
+        THEN
+          BEGIN
+          IF Switch_State(14)=TRUE       {* fd limtd assim>low   costs       *}
+            THEN
+              net_gn:=1;
+          END
+        ELSE
+          IF Switch_State(15)=TRUE       {* lrg hnd time lim assim> low csts *}
+            THEN
+              net_gn:=1;
+END;
+
+
+
+PROCEDURE Delta_RS(fsh:FishRec;assim,csts:DOUBLE;VAR DeltaR,DeltaS:DOUBLE);
+VAR netgain  :INTEGER;
+    fraccomit:DOUBLE;
+    RelRes   :DOUBLE;
+BEGIN
+  netgain:=1;
+  fraccomit:=0;
+  RelRes:=fsh.R/RforS(fsh.S);
+  Enuff_Fd(netgain);
+  IF netgain=0
+    THEN
+      DeltaS:=0
+    ELSE
+      BEGIN
+        IF (RelRes>=0)
+          THEN
+            BEGIN
+              IF Switch_State(7)=TRUE
+                THEN
+                  BEGIN
+                    fraccomit:=1+P.thet*(RelRes-1);
+                    fraccomit:=fraccomit/(1+P.Psi);
+                  END
+                ELSE
+                  fraccomit:=0;             
+            END
+          ELSE
+            fraccomit:=0;
+        IF fraccomit>1.0
+          THEN
+            fraccomit:=1.0;
+        IF fraccomit<0
+          THEN
+            DeltaS:=0
+          ELSE
+            DeltaS:=fraccomit*netgain*(assim-csts);
+      END;
+    DeltaR:=assim-csts-DeltaS;
+END;
+
+
+
+
+PROCEDURE Delta_Num(chrt:INTEGER;death,eaten:DOUBLE; fsh:FishRec; var deltanum:DOUBLE);
+{* rate of change of numbers in a cohort *}
+
+BEGIN
+  deltanum:=-death-eaten;
+  deltanum:=0;
+END;
+
+
+
+
+PROCEDURE Growth(fd:DOUBLE;fsh:FishRec; VAR grads:FishRec);
+{* calculate net change in n/l/w for each cohort *}
+
+VAR swallow,assimd,leechate,costs:DOUBLE;
+    mature,dead,cannib:DOUBLE;
+
+BEGIN
+      grads.N   :=0;
+      grads.S   :=0;
+      grads.R   :=0;
+      IF fsh.N>0
+        THEN
+          BEGIN
+            Ind_Uptake(fd,fsh,swallow);
+            Ind_Assim(swallow,fsh,assimd);
+            Ind_Maint(fsh,costs);
+            Delta_RS(fsh,assimd,costs,grads.R,grads.S);
+          END;
+END;
+
+
+
+PROCEDURE Delta_food(fd:DOUBLE;fsh:FishRec; VAR fdgrwth:DOUBLE);
+{* calculate net change in food population per m3*}
+
+CONST r=2;
+      K=50;
+
+VAR   TotFd   :DOUBLE;
+      swallow :DOUBLE;
+      feed    :DOUBLE;
+
+
+BEGIN
+  Ind_Uptake(fd,fsh,swallow);
+  feed:=fsh.N*swallow;
+  fdgrwth:=-feed;
+  fdgrwth:=0;
+END;
+
+
+
+{********************** SOLVDEFS procedures ********************************}
+
+PROCEDURE Get_History(VAR histate:HVEC; coeff:CVEC; t:DOUBLE);
+
+VAR i :INTEGER;
+
+BEGIN
+END;
+
+
+PROCEDURE Get_Initial_State(VAR init_state:SVEC; VAR coeff:CVEC);
+
+VAR i          :INTEGER;
+    expt       :INTEGER;
+    RelW       :DOUBLE;
+    WforLen    :DOUBLE;
+
+BEGIN  {Default_start(initial_state); }
+  GetParams(coeff,P);
+  hyst1:=0.001;
+  hyst2:=0.01;
+  hyst3:=0.01;
+  hyst4:=0.01;
+  fed  :=0;
+  expt :=1;
+  IF ((coeff[2]=2) OR (coeff[2]=21))
+    THEN
+      expt:=2;
+  IF ((coeff[2]=11) OR (coeff[2]=21))
+    THEN
+      fed:=1;
+  IF expt=1
+    THEN
+      BEGIN
+        init_state[1]:=40/(3.141593*hat(1.4,3));
+        init_state[2]:=P.Sscl*36.24*150;
+{*        init_state[2]:=(init_state[2]+SforL(13.27))/2;*}
+        init_state[3]:=init_state[2]*(1-P.Sscl)/P.Sscl;
+        init_state[4]:=coeff[3]*(0.40/0.15)*(init_state[2]+init_state[3]);
+        firstfood    :=init_state[4]*init_state[1];
+        init_state[4]:=fed*init_state[4]*init_state[1];
+        foodfed      :=init_state[4];
+      END
+    ELSE
+      BEGIN
+        init_state[1]:=50/(3.141593*hat(1.4,3));
+        IF fed=1
+          THEN
+            BEGIN
+              init_state[2]:=P.Sscl*117.9*150;
+{*              init_state[2]:=(init_state[2]+SforL(18.88))/2; *}
+            END
+          ELSE
+            BEGIN
+              init_state[2]:=P.Sscl*122.5*150;
+{*              init_state[2]:=(init_state[2]+SforL(19.08))/2; *}
+            END;
+
+        init_state[3]:=init_state[2]*(1-P.Sscl)/P.Sscl;
+        init_state[4]:=coeff[3]*(0.40/0.15)*(init_state[2]+init_state[3]);
+        firstfood    :=init_state[4]*init_state[1];
+        init_state[4]:=fed*init_state[4]*init_state[1];
+        foodfed      :=init_state[4];
+      END;
+
+
+    IF (init_state[3]/(init_state[2]*((1-P.Sscl)/P.Sscl)))<coeff[4]
+      THEN
+        thresh:=coeff[5]
+      ELSE
+        thresh:=coeff[4];
+    thresh2:=coeff[6];
+END;
+
+
+PROCEDURE Get_Gradient(VAR grad:SVEC;state:SVEC;coeff:CVEC;time:DOUBLE);
+
+VAR i,count:INTEGER;
+    states:FishRec;
+    Slopes:FishRec;
+    food  :DOUBLE;
+    slpfd :DOUBLE;
+
+BEGIN
+    BEGIN
+      states.N   :=state[1];
+      states.S   :=state[2];
+      states.R   :=state[3];
+    END;
+  food:=state[4];
+  IF (food<0)
+    THEN
+      food:=0;
+  Growth(food,states,Slopes);
+  Delta_food(food,states,slpfd);
+
+    BEGIN
+      grad[1]:=Slopes.N;
+      grad[2]:=Slopes.S;
+      grad[3]:=Slopes.R;
+      grad[4]:=slpfd;
+    END;
+END;
+
+
+PROCEDURE Get_Memo(VAR memo:MPAD;state:SVEC;coeffs:CVEC;time:DOUBLE);
+
+VAR i  :INTEGER;
+
+BEGIN
+  WITH memo DO
+    BEGIN
+      FOR i:=1 to NoofStaVar DO
+        opt[i]:=state[i];
+      opt[2]:=(state[2]+state[3])/150;
+      opt[3]:=state[3]/RforS(state[2]);
+      opt[4]:=LforS(state[2]);
+      opt[5]:=(state[4]/state[1])-1/Tau(state[2],state[3]);
+
+      IF ((coeffs[2]=1) OR (coeffs[2]=11))
+        THEN
+          BEGIN
+            plt[1]:=(state[3]/150);
+            plt[2]:=((state[2]+state[3])/150);
+            plt[3]:=30+10*state[3]/RforS(state[2]);
+            plt[4]:=30+10*thresh;
+          END
+        ELSE
+          BEGIN
+            plt[1]:=(state[3]/150);
+            plt[2]:=((state[2]+state[3])/150);
+            plt[3]:=100+100*state[3]/RforS(state[2]);
+            plt[4]:=100+100*thresh;
+          END;
+
+    END;
+END;

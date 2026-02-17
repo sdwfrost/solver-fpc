@@ -1,0 +1,77 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            LV20P.DEF                               **}
+{**                                                                    **}
+{**           Solver definition file for 20 patch L-V model            **}
+{**                                                                    **}
+{************************************************************************}
+VAR alpha:ARRAY[1..NoOfNodes] of DOUBLE; 
+    dumped:BOOLEAN;
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN   END;
+
+
+
+PROCEDURE Get_Initial_State( VAR In_St:SVEC; Co:CVEC );
+VAR i,rows,cols,rw,cl:LONGINT; rn:DOUBLE; f:MxFilid; fn:STRING; NoFile,NewInit:BOOLEAN;
+BEGIN  fn:='InitLV.mx'; OpenMX(f,fn,rows,cols); 
+       NoFile:=(MxResult>0); if NoFile then NewMX(f,fn,NoofStaVar);
+       NewInit:=NoFile or (Co[2]>0.0);  if Co[2]<0.0 then Co[2]:=-Co[2]; 
+       if NewInit then for rw:=1 to 2 
+                       do for cl:=1 to NoofStaVar do WriteElement(f,rw,cl,NoEntry); 
+       for i:=1 to NoOfNodes do 
+           if NewInit then begin rn :=2*Co[2]*random(1024)/1024;
+                                 alpha[i]:=(1-Co[2]+rn);
+                                 WriteElement(f,1,i,alpha[i]);
+                           end
+                      else ReadElement(f,1,i,alpha[i]);
+       for i:=1 to NoOfNodes do 
+          if NewInit then begin rn:=1-random(1024)/512;
+                                In_St[i]:=1-rn; In_St[i+NoOfNodes]:=1+rn; 
+                                WriteElement(f,2,i,In_St[i]);
+                                WriteElement(f,2,i+NoOfNodes, In_St[i+NoOfNodes]);
+                          end
+                     else begin ReadElement(f,2,i,In_St[i]);
+                                ReadElement(f,2,i+NoOfNodes, In_St[i+NoOfNodes]);
+                          end;
+       CloseMX(f);  
+       dumped:=FALSE;
+END;
+
+
+
+PROCEDURE Get_Gradient( VAR G:SVEC; S:SVEC; Co:CVEC; t:DOUBLE );
+VAR Ci,Fi,Fb,Jp,Jm,sigma:DOUBLE; i:INTEGER;
+BEGIN sigma:=Co[1];
+      for i:=1 to NoOfNodes
+      do begin Ci:=S[i]; Fi:=S[i+NoOfNodes]; 
+               if i=1 then Jm:=0.0 else Jm:=sigma*(S[i-1]-S[i]);
+               if i=NoOfNodes then Jp:=0.0 else Jp:=sigma*(S[i+1]-S[i]);
+               G[i+NoOfNodes]:=alpha[i]*Fi - beta*Ci*Fi;
+               G[i]:=eps*beta*Ci*Fi - delta*Ci + Jp+Jm;
+         end;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; Co:CVEC; t:DOUBLE );
+VAR i:INTEGER; TpC,TpF:DOUBLE; 
+    dumptime:double; fn:STRING; f:MxFilid; 
+BEGIN TpC:=0.0; TpF:=0.0; 
+      for i:=1 to NoOfNodes do 
+         begin TpC:=TpC+CS[i]; TpF:=TpF+CS[i+NoOfNodes]; end;
+      WITH memo DO
+      BEGIN opt[1]:=TpC; plt[1]:=TpC; END;
+      dumptime:=Co[3]; fn:='dist.mx';
+      if (t>dumptime) and NOT dumped
+      then begin dumped:=TRUE;
+                 NewMX(f,fn,2);
+                 for i:=1 to NoofStaVar
+                     do begin WriteElement(f,i,1,i);
+                              WriteElement(f,i,2,CS[i]);
+                        end;
+                 CloseMX(f);
+           end;
+END;

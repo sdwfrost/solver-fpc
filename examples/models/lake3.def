@@ -1,0 +1,51 @@
+{************************************************************************}
+{**                                                                    **}
+{**                              LAKE3.DEF                             **}
+{**                                                                    **}
+{**       Model definition file for driven lake pollution model        **}
+{**      dP/dt = (Pr-P)       where       Pr=1+A.cos(2.Pi.t/tau)      **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 2/1/93     **}
+{**                                                                    **}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  {no history to initialise - do nothing}
+END;
+
+PROCEDURE Get_Initial_State( Var Initial_State:SVEC; Coeffs:CVEC );
+BEGIN  Initial_State[1]:=0.0;
+END;
+
+
+
+
+PROCEDURE Get_Gradient( VAR Gradient:SVEC; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR P_lake,P_river, dP_lake_dt, A,tau:DOUBLE;
+
+BEGIN  P_lake:=State[1];  
+       A:=Coeffs[1];  tau:=Coeffs[2]; 
+       P_river:=1+A*COS(2*Pi*t/tau);
+       dP_lake_dt:=(P_river - P_Lake);
+       Gradient[1]:=dP_lake_dt;
+END;
+
+
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR P_lake,P_river,A,tau:DOUBLE;
+
+BEGIN A:=Coeffs[1]; tau:=Coeffs[2];
+      P_lake:=State[1];  P_river:=1+A*COS(2*Pi*t/tau);
+      WITH memo DO
+      BEGIN Opt[1]:=P_lake;  Opt[2]:=P_River;
+            Plt[1]:=P_lake;  Plt[2]:=P_river;
+            His[1]:=0.0;         {this doesnt do anything in the model  }
+                                 {but it avoids an uninitialied variable}  
+      END;
+END;

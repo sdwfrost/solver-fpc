@@ -1,0 +1,73 @@
+#! /bin/sh
+# NB THIS IS A BOURNE SHELL SCRIPT
+##############################################################################
+#                                                                            #
+#                                  psprn                                     #
+#                                                                            #
+#     Borne shell script to print PostScript plot descriptions produced      #
+#                                by Plotter                                  #
+#                                                                            #
+#  Author: WSC Gurney                              Last Update:17/11/95      #
+#  Modified: S Tobia                               Path Update:13/06/94      #  
+#  Print command changed from lpr to lp (& -P to -d) 13/06/94 - dajm         #
+#                                                                            #
+##############################################################################
+
+##############################################################################
+#                                 WRITE HEADER                               #
+##############################################################################
+echo 
+echo '*************************   psprn  Rev SYS_SOLVER_VER ***************************'
+echo 
+##############################################################################
+#                               SET MODULE PATH                              #
+##############################################################################
+#
+case ${SOLVERPATH-!} in
+    !) MP='SYS_MODULES_PATH';;
+    *) MP=$SOLVERPATH'/modules';;
+esac
+PRL=' '
+PGL=' '
+EFLAG='NULL'
+##############################################################################
+#                             PARSE COMMAND LINE                             #
+##############################################################################
+#
+while [ $# -gt 0 ]
+do case $1 in
+     -d) PRL=$1$2;shift ;;
+    -d*) PRL=$1         ;;
+     -E) EFLAG='!-E'    ;;
+      *) PGL=$PGL' !'$1 ;;
+   esac
+   shift
+done
+##############################################################################
+#                           MAKE AND PRINT PAGE                              #
+##############################################################################
+#
+if [ $EFLAG = 'NULL' ]
+ then if test -r page.epsf
+         then rm page.epsf
+      fi
+      mkpg $MP/PsPlot.eps $PGL
+      echo
+      if  test -r page.epsf
+          then lp -c $PRL page.epsf
+               echo 'page.epsf -----> printer '$PRL
+               echo
+               echo 'removing page.epsf'
+               rm page.epsf
+      fi
+ else mkpg $MP/PsPlot.eps $PGL $EFLAG
+fi
+
+##############################################################################
+#                                WRITE FOOTER                                #
+##############################################################################
+#
+echo 
+echo '************************************************************************'
+echo
+

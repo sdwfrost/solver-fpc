@@ -1,0 +1,19 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST PointsPerScan = 
+      NoOfCoeffs    =
+
+
+TYPE CfVec = ARRAY[1..NoOfCoeffs] OF DOUBLE;
+
+
+FUNCTION Next( Now:DOUBLE; C:CfVec ):DOUBLE;
+
+BEGIN 
+END;
+

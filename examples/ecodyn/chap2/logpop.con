@@ -1,0 +1,24 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                                 LOGPOP.CON                                *}
+{*                                                                           *}
+{*            SOLVER constant file for logistic population model             *}
+{*                                                                           *}
+{*   State Variables:    S[1] <--- Population size, N                        *}
+{*                                                                           *}
+{*   Coefficients   :    C[1] <--- Intrinsic growth rate, r                  *}
+{*                       C[2] <--- Carrying capacity,     K                  *}
+{*                                                                           *}
+{*   Outputs (Screen):   plt[1] <-- N(t)                                     *}
+{*            (File) :   opt[1] <-- N(t)                                     *}
+{*                                                                           *}
+{*   Notes: With K=1 and r=1, dt(min)=0.01 gives acceptable results          *}
+{*                                                                           *}
+{*****************************************************************************}
+
+CONST NoofStaVar   = 1;
+      NoofHisVar   = 1;
+      NoofOptVar   = 1;
+      NoofPltVar   = 1;
+      NoofCoeffs   = 2;
+      RingBufLen   = 0;

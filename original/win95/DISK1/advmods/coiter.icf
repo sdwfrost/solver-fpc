@@ -1,0 +1,18 @@
+{************************************************************************}
+{*                                                                      *}
+{*                             CoITER.ICF                               *}
+{*                                                                      *}
+{*    ITERATOR constant file for discrete time cohort survival model    *}
+{*                      Na+1 = S(a-->a+1)Na                             *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 2;    {C[1]=A0; C[2]=power}
+       RingBufLen   = 0;
+
+

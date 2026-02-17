@@ -1,0 +1,14 @@
+# nich.yaml - Nicholson's Blowflies (DDE)
+# dN/dt = -C[1]*N(t-tau) * exp(-N(t-tau)) - C[2]*N
+results: nich_out.mx
+params: ""
+dt: 0.1
+start_time: 0.0
+output_interval: 1.0
+halt_time: 500.0
+coefficients:
+  - 1.0
+  - 0.2
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 2.0

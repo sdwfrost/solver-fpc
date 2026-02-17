@@ -1,0 +1,62 @@
+{************************************************************************}
+{**                                                                    **}
+{**                             IGKM.DEF                               **}
+{**                                                                    **}
+{**       SOLVER definition file for Kooijman-Metz individual model    **}
+{**                                                                    **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 13/3/95    **}
+{**                                                                    **}
+{************************************************************************}
+
+CONST alpha=1.0;    mu=0.3;       wgc=0.2;    
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  {no history to initialise - do nothing}
+END;
+
+PROCEDURE Get_Initial_State( Var Initial_State:SVEC; Coeffs:CVEC );
+VAR Wr:DOUBLE;
+BEGIN  Wr:=0.01;
+       Initial_State[1]:=Wr; Initial_State[2]:=0.0; 
+END;
+
+
+PROCEDURE Get_Gradient(VAR Gradient:SVEC;State:SVEC;Coeffs:CVEC;t:DOUBLE);
+
+VAR L,w,age,dwdt,A,M,R,FoverFh,b,Rp,wg,dwgdt,kappa:DOUBLE;
+
+BEGIN  FoverFh:=Coeffs[1];      kappa:=Coeffs[2];           
+       w:=State[1];             wg:=State[2];       
+       L:=exp(ln(w)/3.0);       
+       A:=alpha*L*L*FoverFh/(1+FoverFh);
+       M:=mu*w;  
+       R:=(1-kappa)*A;
+       dwdt:=A-M-R;
+       IF wg<wgc THEN BEGIN Rp:=0;  dwgdt:=R END
+                 ELSE BEGIN Rp:=R;  dwgdt:=0 END; 
+       Gradient[1]:=dwdt;
+       Gradient[2]:=dwgdt;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR w,wg,L,A,M,R,FoverFh,kappa,Rp:DOUBLE;
+
+BEGIN FoverFh:=Coeffs[1];      kappa:=Coeffs[2];
+      w:=State[1];             wg:=State[2];        L:=exp(ln(w)/3.0); 
+      A:=alpha*L*L*FoverFh/(1+FoverFh);
+      M:=mu*w;  
+      R:=(1-kappa)*A;
+      IF wg<wgc THEN Rp:=0 ELSE Rp:=R;
+      
+      WITH memo DO
+      BEGIN Opt[1]:=L; Opt[2]:=Rp; 
+            Plt[1]:=L; Plt[2]:=Rp;
+            His[1]:=0.0;         {this doesnt do anything in the model  }
+                                 {but it avoids an uninitialised variable}  
+      END;
+END;
+

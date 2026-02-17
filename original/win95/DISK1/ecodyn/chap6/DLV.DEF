@@ -1,0 +1,51 @@
+{************************************************************************}
+{**                                                                    **}
+{**                             DLV.DEF                                **}
+{**                                                                    **}
+{**       SOLVER definition file for predator-prey model with          **}
+{**       logistic prey and linear predator functional response        **}
+{**    dF/dt=(r[1-F/K] - alpha.C)F      dE/dt=(eps.alpha.F - delta)C   **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 29/8/96    **}
+{**                                                                    **}
+{************************************************************************}
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  {no history to initialise - do nothing}
+END;
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+BEGIN
+       {leave initialisation until run-time}
+END;
+
+
+
+
+PROCEDURE Get_Gradient( VAR Gradient:SVEC; S:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR F,C,dFdt,dCdt,K:DOUBLE;
+
+BEGIN  K:=Coeffs[1];  F:=S[1]; C:=S[2];
+       dFdt:=r*F*(1-F/K) - alpha*F*C;
+       dCdt:=eps*alpha*F*C - delta*C;
+       Gradient[1]:=dFdt;
+       Gradient[2]:=dCdt;
+END;
+
+
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR F,C:DOUBLE;
+
+BEGIN F:=S[1];  C:=S[2];
+      WITH memo DO
+      BEGIN opt[1]:=F;  opt[2]:=C;
+            plt[1]:=F;  plt[2]:=C;
+            his[1]:=0.0;         {this doesnt do anything in the model  }
+                                 {but it avoids an uninitialied variable}  
+      END;
+END;

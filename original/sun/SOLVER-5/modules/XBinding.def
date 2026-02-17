@@ -1,0 +1,1098 @@
+{******************************************************************************}
+{*                                                                            *}
+{*                             XBinding.def                                   *}
+{*                                                                            *}
+{*                     ProPascal bindings for Xlib                            *}
+{*                                                                            *}
+{*  Author: WSC Gurney                                Last Update: 21/09/95   *}
+{*                                                                            *}
+{******************************************************************************}
+
+{******************************************************************************}
+{*                              DEPENDENCIES                                  *}
+{******************************************************************************}
+
+#ifndef TurboP_def                        {check for TurboP definitions}
+#include "TurboP.def"                     {insert if missing           }
+#endif
+
+#ifndef X_Bound                           {check for double inclusion   }
+
+{******************************************************************************}
+{*                                                                            *}
+{*                        CONSTANT DEFINITIONS                                *}
+{*                                                                            *}
+{******************************************************************************}
+
+
+{******************************************************************************}
+{*                        Flags for XSizeHints                                *}
+{******************************************************************************}
+
+CONST USPosition            = 1;
+      USSize                = 2;
+      PPosition             = 4;
+      PSize                 = 8;
+      PMinSize              = 16;
+      PMaxSize              = 32;
+      PResizeInc            = 64;
+      PAspect               = 128;
+      PAllHints             = 255;
+
+
+
+
+{******************************************************************************}
+{*                CreateWindow and ChangeWindowAttributes Masks               *}
+{******************************************************************************}
+
+      CWBackPixmap             = 1;
+      CWBackPixel              = 2;
+      CWBorderPixmap           = 4;
+      CWBorderPixel            = 16;
+      CWBitGravity             = 32;
+      CWWinGravity             = 64;
+      CWBackingStore           = 128;
+      CWBackingPlanes          = 256;
+      CWBackingPixel           = 512;
+      CWOverrideRedirect       = 1024;
+      CWSaveUnder              = 2048;
+      CWEventMask              = 4096;
+      CWDontPropagate          = 8192;
+      CWColorMap               = 16384;
+      CWCursor                 = 32768;
+
+
+
+{******************************************************************************}
+{*                         GC component masks                                 *}
+{******************************************************************************}
+
+      GCAllDefaults         = 0;
+      GCFunction            = 1;
+      GCPlaneMask           = 2;
+      GCForeground          = 4;
+      GCBackground          = 8;
+      GCLineWidth           = 16;
+      GCLineStyle           = 32;
+      GCCapStyle            = 64;
+      GCJoinStyle           = 128;
+      GCFillStyle           = 256;
+      GCFillRule            = 512;
+      GCTile                = 1024;
+      GCStipple             = 2048;
+      GCTileStipXOrigin     = 4096;
+      GCTileStipYOrigin     = 8192;
+      GCFont                = 16384;
+      GCSubwindowMode       = 32768;
+      GCGraphicsExposures   = 65536;
+      GCClipXOrigin         = 131072;
+      GCClipYOrigin         = 262144;
+      GCClipMask            = 524228;
+      GCDashOffset          = 1048576;
+      GCDashList            = 2097152;
+      GCArcMode             = 4194304;
+      GCLastBit             = 22;
+
+
+
+
+
+{******************************************************************************}
+{*                            Event Masks                                     *}
+{******************************************************************************}
+
+      NoEventMask              = 0;
+      KeyPressMask             = 1;
+      KeyReleaseMask           = 2;
+      ButtonPressMask          = 4;
+      ButtonReleaseMask        = 8;
+      EnterWindowMask          = 16;
+      LeaveWindowMask          = 32;
+      PointerMotionMask        = 64;
+      PointerMotionHintMask    = 128;
+      Button1MotionMask        = 256;
+      Button2MotionMask        = 512;
+      Button3MotionMask        = 1024;
+      Button4MotionMask        = 2048;
+      Button5MotionMask        = 4096;
+      ButtonMotionMask         = 8192;
+      KeyMapStateMask          = 16384;
+      ExposureMask             = 32768;
+      VisibilityChangeMask     = 65536;
+      StructureNotifyMask      = 131072;
+      ResizeRedirectMask       = 262144;
+      SubstructureNotifyMask   = 524288;
+      SubStructureRedirectMask = 1048576;
+      FocusChangeMask          = 2097152;
+      PropertyChangeMask       = 4194304;
+      ColormapChangeMask       = 8388608;
+      OwnerGrabButtonMask      = 16777216;
+
+
+{******************************************************************************}
+{*                              Event Types                                   *}
+{******************************************************************************}
+
+     ErrorEvent               = 0;
+     ReplyEvent               = 1;
+     KeyPress                 = 2;
+     KeyRelease               = 3;
+     ButtonPress              = 4;
+     ButtonRelease            = 5;
+     MotionNotify             = 6;
+     EnterNotify              = 7;
+     LeaveNotify              = 8;
+     FocusIn                  = 9;
+     FocusOut                 =10;
+     KeyMapNotify             =11;
+     Expose                   =12;
+     GraphicsExpose           =13;
+     NoExpose                 =14;
+     VisibilityNotify         =15;
+     CreateNotify             =16;
+     DestroyNotify            =17;
+     UnMapNotify              =18;
+     MapNotify                =19;
+     MapRequest               =20;
+     ReparentNotify           =21;
+     GravityNotify            =22;
+     ResizeRequest            =23;
+     CirculateNotify          =24;
+     CirculateRequest         =25;
+     PropertyNotify           =26;
+     SelectionClear           =27;
+     SelectionRequest         =28;
+     SelectionNotify          =29;
+     ColorMapNotify           =30;
+     ClientMessage            =31;
+     MappingNotify            =32;
+     LASTEvent                =33;
+
+
+{******************************************************************************}
+{*                    Bit and Window Gravity Values                           *}
+{******************************************************************************}
+
+      UnmapGravity            = 0;
+      ForgetGravity           = 0;
+      NorthWestGravity        = 1;
+      NorthGravity            = 2;
+      NorthEastGravity        = 3;
+      WestGravity             = 4;
+      CenterGravity           = 5;
+      EastGravity             = 6;
+      SouthWestGravity        = 7;
+      SouthGravity            = 8;
+      SouthEastGravity        = 9;
+      StaticGravity           = 10;
+
+
+
+
+
+
+
+
+
+
+{******************************************************************************}
+{*                         Configure Widow Masks                              *}
+{******************************************************************************}
+
+      CWX                     = 1;
+      CWY                     = 2;
+      CWWidth                 = 4;
+      CWHeight                = 8;
+      CWBorderWidth           = 16;
+      CWSibling               = 32;
+      CWStackMode             = 64;
+
+
+
+{******************************************************************************}
+{*                             Flags for WMHints                              *}
+{******************************************************************************}
+
+      InputHint               = 1;
+      StateHInt               = 2;
+      IconPixmapHint          = 4;
+      IconWindowHint          = 8;
+      IconPositionHint        = 16;
+      IconMaskHint            = 32;
+      WindowGroupHint         = 64;
+      AllHints                = 128;
+
+
+
+
+
+
+
+{******************************************************************************}
+{*                            Odds and Sods                                   *}
+{******************************************************************************}
+
+     CoordModeOrigin          = 0;
+     CoordModePrevious        = 1;
+
+     InputOutput              = 1;
+     InputOnly                = 2;
+
+     FontLeftToRight          = 0;
+     FontRightToLeft          = 1;
+
+     UnSorted                 = 0;
+     YSorted                  = 1;
+     YXSorted                 = 2;
+     YXBanded                 = 3;
+
+     QueuedAlready            = 0;
+     QueuedAfterReading       = 1;
+     QueuedAfterFlush         = 2;
+
+
+
+
+
+
+
+
+
+
+
+ 
+{******************************************************************************}
+{*                                                                            *}
+{*                          TYPE DEFINITIONS                                  *}
+{*                                                                            *}
+{******************************************************************************}
+
+TYPE ShortInt  = integer16;             Screen    = INTEGER;
+     Pixel     = LONG;                  Atom      = LONG;
+     Mask      = LONG;                  Status    = INTEGER;
+     XID       = LONG;                  EventType = INTEGER;
+     C_Bool    = INTEGER;
+     Window    = XID;                   Drawable  = XID;
+     PixMap    = XID;                   Cursor    = XID;
+     Font      = XID;                   GContext  = XID;
+     ColorMap  = XID;                   KeySym    = INTEGER;
+     DispPtr   = PTR;                   VisPtr    = PTR;
+     GC        = PTR;
+
+     AspectRec  = RECORD X,Y : INTEGER;  END;
+
+     XWMHints   = RECORD Flags                       : LONG;
+                         Input                       : C_Bool;
+                         Initial_State               : INTEGER;
+                         Icon_Pixmap                 : PixMap;
+                         Icon_Window                 : Window;
+                         IconX,IconY                 : INTEGER;
+                         Icon_Mask                   : PixMap;
+                         Window_Group                : XID;
+                         Mesages                     : INTEGER;
+                  END;
+
+     XSizeHints = RECORD Flags                       : LONG;
+                         X,Y                         : INTEGER;
+                         Width,Height                : INTEGER;
+                         Min_Width,Min_Height        : INTEGER;
+                         Max_Width,Max_Height        : INTEGER;
+                         Width_Inc,Height_Inc        : INTEGER;
+                         Min_Aspect,Max_Aspect       : AspectRec;
+                         Base_Width, Base_Height     : INTEGER;
+                         Win_Gravity                 : INTEGER;
+                  END;
+
+       XGCValues  = RECORD Func                      : INTEGER;
+                         Plane_Mask                  : LONG;
+                         Foreground,Background       : LONG;
+                         Line_Width,Line_Style       : INTEGER;
+                         Cap_Style,Join_Style        : INTEGER;
+                         Fill_Style,Fill_Rule        : INTEGER;
+                         Arc_Mode                    : INTEGER;
+                         Tile,Stipple                : PixMap;
+                         Ts_X_Origin,Ts_Y_Origin     : INTEGER;
+                         FontID                      : Font;
+                         Subwindow_Mode              : INTEGER;
+                         Graphics_Exposures          : C_Bool;
+                         Clip_X_Origin,Clip_Y_Origin : INTEGER;
+                         Clip_Mask                   : PixMap;
+                         Dash_Offset                 : INTEGER;
+                         Dashes                      : CHAR;
+                   END;
+
+ 
+
+
+
+
+
+     XColor     = PACKED RECORD PixVal               : LONG;
+                                Red,Green,Blue       : ShortInt;
+                                Flags,Pad            : CHAR;
+                  END;
+                              
+     XSetWindowAttributes
+                = RECORD Background_Pixmap           : PixMap;
+                         Background_Pixel            : LONG;
+                         Border_Pixmap               : PixMap;
+                         Border_Pixel                : LONG;
+                         Bit_Gravity, Win_Gravity    : INTEGER;
+                         Backing_Store               : INTEGER;
+                         Backing_Planes              : LONG;
+                         Backing_Pixel               : LONG;
+                         Save_Under                  : C_Bool;
+                         Event_Mask                  : LONG;
+                         Do_Not_Propagate_Mask       : LONG;
+                         Override_Redirect           : C_Bool;
+                         WinColorMap                 : ColorMap;
+                         WinCursor                   : Cursor;
+                  END;
+
+
+     XCharStruct= PACKED RECORD lbearing,rbearing           :ShortInt;
+                                width,ascent,descent        :ShortInt;
+                                attributes                  :ShortInt;
+                         END;
+
+     CSPtr      = ^XCharStruct;
+     FPPtr      = ^XFontProp;
+     FSPtr      = ^XFontStruct;
+
+     XFontProp  = RECORD Name  : Atom;  Card32:LONG; END;
+     XFontStruct= RECORD Ext_Data                             :PTR;
+                         FID                                  :Font;
+                         Direction                            :INTEGER;
+                         Min_Char_Or_Byte2, Max_Char_Or_Byte2 :INTEGER;
+                         Min_Byte1, Max_Byte1                 :INTEGER;
+                         All_Chars_Exist                      :C_Bool;
+                         Default_Char                         :INTEGER;
+                         N_Properties                         :INTEGER;
+                         PropertiesPtr                        :FPPtr;
+                         Min_Bounds, MaxBounds                :XCharStruct;
+                         Per_Char                             :CSPtr;
+                         Ascent,Descent                       :INTEGER;
+                  END;
+
+    XComposeStatus = RECORD Compose_Ptr   : PTR;
+                             Chars_Matched : INTEGER;
+                      END;
+
+
+     XPoint     = PACKED RECORD X,Y             :ShortInt END;
+     XSegment   = PACKED RECORD X1,Y1,X2,Y2     :ShortInt END;
+     XRectangle = PACKED RECORD X,Y,Width,Height:ShortInt END;
+    
+
+     XAnyEvent    = RECORD Serial        : LONG;
+                           Send_Event    : C_Bool;
+                           Display       : DispPtr;
+                           WindowID      : Window;
+                           Packing       : ARRAY[1..100] OF ShortInt;
+                    END;
+ 
+
+
+     XExposeEvent = RECORD Serial        : LONG;
+                           Send_Event    : C_Bool;
+                           Display       : DispPtr;
+                           WindowID      : Window;
+                           X,Y           : INTEGER;
+                           Width,Height  : INTEGER;
+                           Count         : INTEGER;
+                    END;
+    
+
+     XEvent     = RECORD CASE Kind : EventType OF
+
+                         ErrorEvent       : ();
+                         ReplyEvent       : ();
+                         KeyPress         : ();
+                         KeyRelease       : ();
+                         ButtonPress      : ();
+                         ButtonRelease    : ();
+                         MotionNotify     : ();
+                         EnterNotify      : ();
+                         LeaveNotify      : ();
+                         FocusIn          : ();
+                         FocusOut         : ();
+                         KeyMapNotify     : (); 
+                         Expose           : ( XExpose : XExposeEvent );
+                         GraphicsExpose   : ();
+                         NoExpose         : ();
+                         VisibilityNotify : ();
+                         CreateNotify     : ();
+                         DestroyNotify    : ();
+                         UnMapNotify      : ();
+                         MapNotify        : ();
+                         MapRequest       : ();
+                         ReparentNotify   : ();
+                         GravityNotify    : ();
+                         ResizeRequest    : ();
+                         CirculateNotify  : ();
+                         CirculateRequest : ();
+                         PropertyNotify   : ();
+                         SelectionClear   : ();
+                         SelectionRequest : ();
+                         SelectionNotify  : ();
+                         ColorMapNotify   : ();
+                         ClientMessage    : ();
+                         MappingNotify    : ();
+                         LASTEvent        : ( XAny    : XAnyEvent    ); 
+                 END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                         PROCEDURE DEFINITIONS                              *}
+{*                                                                            *}
+{******************************************************************************}
+
+#ifdef __alpha
+[EXTERNAL ('XAllocColor')]
+#endif
+PROCEDURE XAllocColor     ( Display             : IMMEDIATE DispPtr;
+                            Map                 : IMMEDIATE ColorMap;
+                            VAR ColorInfo       : XColor         ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XBell')]
+#endif
+PROCEDURE XBell           ( Display             : IMMEDIATE DispPtr;
+                            RelIntensity        : IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XChangeGC')] 
+#endif
+PROCEDURE XChangeGC       ( Display             : IMMEDIATE DispPtr;
+                            Target              : IMMEDIATE GC;
+                            ValueMask           : IMMEDIATE Mask;
+                            VAR Values          : XGCValues      ); EXTERNAL ;
+
+#ifdef __alpha 
+[EXTERNAL ('XChangeWindowAttributes')]  
+#endif
+PROCEDURE XChangeWindowAttributes
+                          ( Display             :IMMEDIATE DispPtr;
+                            Target              :IMMEDIATE Window;
+                            ValueMask           :IMMEDIATE Mask;
+                            VAR Values          : XSetWindowAttributes
+                                                                 ); EXTERNAL ;
+
+#ifdef __alpha 
+[EXTERNAL ('XClearArea')]  
+#endif
+PROCEDURE XClearArea      ( Display             :IMMEDIATE DispPtr;
+                            WindowID            :IMMEDIATE Window;
+                            X,Y                 :IMMEDIATE INTEGER;
+                            Width,Height        :IMMEDIATE INTEGER;
+                            Exposures           :IMMEDIATE C_Bool         ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XClearWindow')]
+#endif
+PROCEDURE XClearWindow    ( Display             :IMMEDIATE DispPtr;
+                            WindowID            :IMMEDIATE Window         ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XCloseDisplay')]
+#endif
+PROCEDURE XCloseDisplay   ( D:IMMEDIATE DispPtr                            ); EXTERNAL ;
+
+
+
+
+
+
+
+
+
+
+#ifdef __alpha
+[EXTERNAL ('XCopyArea')]
+#endif
+PROCEDURE XCopyArea       ( Display             :IMMEDIATE DispPtr;
+                            Source, Destination :IMMEDIATE Drawable;
+                            GraphicsContext     :IMMEDIATE GC;
+                            X_Source, Y_Source  :IMMEDIATE INTEGER;
+                            Width, Height       :IMMEDIATE INTEGER;
+                            X_Dest, Y_Dest      :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XDestroyWindow')]
+#endif  
+PROCEDURE XDestroyWindow  ( Display             :IMMEDIATE DispPtr;
+                            WindowID            :IMMEDIATE Window         ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XDrawImageString')]
+#endif  
+PROCEDURE XDrawImageString( Display             :IMMEDIATE DispPtr;
+                            DrawableID          :IMMEDIATE Drawable;
+                            GraphicsContext     :IMMEDIATE GC;
+                            X,Y                 :IMMEDIATE INTEGER;
+                            VAR Str             :CString;
+                            StrLen              :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XDrawArc')]
+#endif  
+PROCEDURE XDrawArc(         Display             :IMMEDIATE DispPtr;
+                            DrawableID          :IMMEDIATE Drawable;
+                            GraphicsContext     :IMMEDIATE GC;
+                            X,Y,Width,Height    :IMMEDIATE INTEGER;
+                            Angle1,Angle2       :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XDrawLine')]
+#endif  
+PROCEDURE XDrawLine       ( Display             :IMMEDIATE DispPtr;
+                            DrawableID          :IMMEDIATE Drawable;
+                            GraphicsContext     :IMMEDIATE GC;
+                            X1,Y1,X2,Y2         :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+
+
+#ifdef __alpha 
+[EXTERNAL ('XDrawLines')]  
+#endif
+PROCEDURE XDrawLines      ( Display             :IMMEDIATE DispPtr;
+                            DrawableID          :IMMEDIATE Drawable;
+                            GraphicsContext     :IMMEDIATE GC;
+                            VAR FirstPoint      :XPoint;
+                            NoOfPoints          :IMMEDIATE INTEGER;
+                            Mode                :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XDrawPoint')]
+#endif
+PROCEDURE XDrawPoint      ( Display             : IMMEDIATE DispPtr;
+                            DrawableID          :IMMEDIATE Drawable; 
+                            GraphicsContext     :IMMEDIATE GC;
+                            X,Y                 :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+
+
+
+#ifdef __alpha 
+[EXTERNAL ('XDrawPoints')]  
+#endif
+PROCEDURE XDrawPoints     ( Display             :IMMEDIATE DispPtr;
+                            DrawableID          :IMMEDIATE Drawable;
+                            GrahpicsContext     :IMMEDIATE GC;
+                            VAR FirstPoint      : XPoint;
+                            NoOfPoints          :IMMEDIATE INTEGER;
+                            Mode                :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+
+
+#ifdef __alpha
+[EXTERNAL ('XDrawRectangle')]
+#endif  
+PROCEDURE XDrawRectangle  ( Display             :IMMEDIATE DispPtr;
+                            DrawableID          :IMMEDIATE Drawable; 
+                            GraphicsContext     :IMMEDIATE GC; 
+                            Left,Top            :IMMEDIATE INTEGER; 
+                            Width,Height        :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha 
+[EXTERNAL ('XDrawRectangles')]  
+#endif
+PROCEDURE XDrawRectangles ( Display             :IMMEDIATE DispPtr;
+                            DrawableID          :IMMEDIATE Drawable;
+                            GraphicsContext     :IMMEDIATE GC;
+                            VAR FirstRectangle  : XRectangle;
+                            NoOfRectangles      :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha 
+[EXTERNAL ('XDrawString')]  
+#endif
+PROCEDURE XDrawString     ( Display             :IMMEDIATE DispPtr; 
+                            DrawableID          :IMMEDIATE Drawable; 
+                            GraphicsContext     :IMMEDIATE GC; 
+                            X,Y                 :IMMEDIATE INTEGER;
+                            VAR Str             : CString; 
+                            StrLen:IMMEDIATE INTEGER                       ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XFillRectangle')]
+#endif  
+PROCEDURE XFillRectangle  ( Display             :IMMEDIATE DispPtr; 
+                            DrawableID          :IMMEDIATE Drawable; 
+                            GraphicsContext     :IMMEDIATE GC;
+                            Left,Top            :IMMEDIATE INTEGER; 
+                            Width,Height        :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha 
+[EXTERNAL ('XFillRectangles')]  
+#endif
+PROCEDURE XFillRectangles ( Display             :IMMEDIATE DispPtr;
+                            DrawableID          :IMMEDIATE Drawable;
+                            GraphicsContext     :IMMEDIATE GC;
+                            VAR FirstRectangle  :XRectangle;
+                            NoOfRectangles      :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XFlush')]
+#endif  
+PROCEDURE XFlush          ( Display             :IMMEDIATE DispPtr        ); EXTERNAL;
+
+
+
+
+#ifdef __alpha 
+[EXTERNAL ('XFreeFont')]  
+#endif
+PROCEDURE XFreeFont       ( Display             :IMMEDIATE DispPtr;
+                            TargetFontStructure :IMMEDIATE FSPtr          ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XFreeGC')]
+#endif  
+PROCEDURE XFreeGC         ( Display             :IMMEDIATE DispPtr;
+                            TargetGC            :IMMEDIATE GC             ); EXTERNAL ;
+
+
+
+
+#ifdef __alpha
+[EXTERNAL ('XFreePixmap')]
+#endif  
+PROCEDURE XFreePixmap     ( Display             :IMMEDIATE DispPtr;
+                            PixMapID            :IMMEDIATE PixMap         ); EXTERNAL ;
+
+#ifdef __alpha 
+[EXTERNAL ('XLowerWindow')]  
+#endif
+PROCEDURE XLowerWindow    ( Display             :IMMEDIATE DispPtr; 
+                            WindowID            :IMMEDIATE Window         ); EXTERNAL ;
+
+
+#ifdef __alpha 
+[EXTERNAL ('XMapRaised')]  
+#endif
+PROCEDURE XMapRaised      ( Display             :IMMEDIATE DispPtr; 
+                            WindowID            :IMMEDIATE Window         ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XMapWindow')]
+#endif  
+PROCEDURE XMapWindow      ( Display             :IMMEDIATE DispPtr; 
+                            WindowID            :IMMEDIATE Window         ); EXTERNAL ;
+
+#ifdef __alpha 
+[EXTERNAL ('XMoveWindow')]  
+#endif
+PROCEDURE XMoveWindow     ( Display             :IMMEDIATE DispPtr; 
+                            WindowID            :IMMEDIATE Window; 
+                            Dest_X,Dest_Y       :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha 
+[EXTERNAL ('XNextEvent')]  
+#endif
+PROCEDURE XNextEvent      ( Display             :IMMEDIATE DispPtr; 
+                            VAR EventData       :XEvent         ); EXTERNAL ;
+
+#ifdef __alpha 
+[EXTERNAL ('XPeekEvent')]  
+#endif
+PROCEDURE XPeekEvent      ( Display             :IMMEDIATE DispPtr;
+                            VAR Event           : XEvent         ); EXTERNAL ;
+
+
+
+
+
+
+
+
+#ifdef __alpha
+[EXTERNAL ('XQueryPointer')]
+#endif
+PROCEDURE XQueryPointer   ( Display             :IMMEDIATE DispPtr;
+                            WindowID            :IMMEDIATE Window;
+                            VAR Root,Child      : Window;
+                            VAR RootX,RootY     : INTEGER;
+                            VAR WinX,WinY       : INTEGER;
+                            VAR KeysButtons     : Mask           ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XRaiseWindow')]
+#endif 
+PROCEDURE XRaiseWindow    ( Display             :IMMEDIATE DispPtr; 
+                            WindowID            :IMMEDIATE Window         ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XResizeWindow')]
+#endif
+PROCEDURE XResizeWindow   ( Display             :IMMEDIATE DispPtr; 
+                            WindowID            :IMMEDIATE Window; 
+                            Width,Height        :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XSelectInput')]
+#endif  
+PROCEDURE XSelectInput    ( Display             :IMMEDIATE DispPtr; 
+                            WindowID            :IMMEDIATE Window; 
+                            EventTypeMask       :IMMEDIATE Mask           ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XSetBackground')]
+#endif  
+PROCEDURE XSetBackground  ( Display             :IMMEDIATE DispPtr; 
+                            GraphicsContext     :IMMEDIATE GC;     
+                            PixVal              :IMMEDIATE Pixel          ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XSetClipRectangles')]
+#endif  
+PROCEDURE XSetClipRectangles
+                          ( Display             :IMMEDIATE DispPtr;
+                            GraphicsContext     :IMMEDIATE GC;
+                            Clip_X_Origin       :IMMEDIATE INTEGER;
+                            Clip_Y_Origin       :IMMEDIATE INTEGER;
+                            VAR FirstRectangle  : XRectangle;
+                            NoOfRectangles      :IMMEDIATE INTEGER;
+                            Ordering            :IMMEDIATE INTEGER        ); EXTERNAL ;
+
+#ifdef __alpha
+[EXTERNAL ('XSetFont')]
+#endif  
+PROCEDURE XSetFont        ( Display             :IMMEDIATE DispPtr; 
+                            GraphicsContext     :IMMEDIATE GC;     
+                            FontID              :IMMEDIATE Font             ); EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XSetForeground')]
+#endif  
+PROCEDURE XSetForeground  ( Display             :IMMEDIATE DispPtr;
+                            GraphicsContext     :IMMEDIATE GC;     
+                            PixVal              :IMMEDIATE Pixel          ); EXTERNAL ;
+
+
+
+
+#ifdef __alpha
+[EXTERNAL ('XSetNormalHints')]
+#endif  
+PROCEDURE XSetNormalHints ( Display             :IMMEDIATE DispPtr; 
+                            WindowID            :IMMEDIATE Window;
+                            VAR Hint            : XSizeHints     ); EXTERNAL ;
+
+#ifdef __alpha 
+[EXTERNAL ('XSetWindowBackground')]  
+#endif
+PROCEDURE XSetWindowBackground
+                          ( Display             :IMMEDIATE DispPtr; 
+                            WindowID            :IMMEDIATE Window; 
+                            PixVal              :IMMEDIATE Pixel          ); EXTERNAL;
+
+
+#ifdef __alpha  
+[EXTERNAL ('XSetWindowBorder')]
+#endif 
+PROCEDURE XSetWindowBorder( Display             :IMMEDIATE DispPtr; 
+                            WindowID            :IMMEDIATE Window; 
+                            PixVal              :IMMEDIATE Pixel          ); EXTERNAL;
+
+
+
+#ifdef __alpha
+[EXTERNAL ('XSetWMHints')]
+#endif  
+PROCEDURE XSetWMHints     ( Display             :IMMEDIATE DispPtr;
+                            WindowID            :IMMEDIATE Window;
+                            VAR WMHint          : XWMHints       ); EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XStoreName')]
+#endif  
+PROCEDURE XStoreName      ( Display             :IMMEDIATE DispPtr;
+                            WindowID            : IMMEDIATE Window; 
+                            VAR Name            : CString        ); EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XTextExtents')]
+#endif  
+PROCEDURE XTextExtents    ( FontStrucPtr        : IMMEDIATE FSPtr;
+                            VAR Str             : CString;  
+                            StrLen              : IMMEDIATE INTEGER;
+                            VAR Direction_Hint  : INTEGER;
+                            VAR Font_Ascent     : INTEGER;
+                            VAR Font_Descent    : INTEGER;
+                            VAR String_Box      : XCharStruct     ); EXTERNAL;
+
+#ifdef __alpha  
+[EXTERNAL ('XUnloadFont')]
+#endif 
+PROCEDURE XUnloadFont     ( Display             : IMMEDIATE DispPtr; 
+                            FontID              : IMMEDIATE Font           ); EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XUnmapWindow')]
+#endif
+PROCEDURE XUnmapWindow    ( Display             : IMMEDIATE DispPtr; 
+                            WindowID            : IMMEDIATE Window         ); EXTERNAL;
+
+
+
+
+
+#ifdef __alpha
+[EXTERNAL ('XWindowEvent')]
+#endif  
+PROCEDURE XWindowEvent    ( Display             : IMMEDIATE DispPtr;
+                            WindowID            : IMMEDIATE Window;
+                            EventMask           : IMMEDIATE Mask;
+                            VAR Event           : XEvent         ); EXTERNAL;
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                        FUNCTION DEFINITIONS                                *}
+{*                                                                            *}
+{******************************************************************************}
+
+#ifdef __alpha
+[EXTERNAL ('XAllocNamedColor')]
+#endif  
+FUNCTION XAllocNamedColor ( Display         : IMMEDIATE DispPtr; 
+                            Map             : IMMEDIATE ColorMap;
+                            VAR ColorName   : CString;
+                            VAR Exact,Color : XColor    ): Status;  EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XBlackPixel')]
+#endif  
+FUNCTION XBlackPixel      ( Display         : IMMEDIATE DispPtr; 
+                            ScreenID        : IMMEDIATE Screen    ): Pixel;   EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XCheckWindowEvent')]
+#endif  
+FUNCTION XCheckWindowEvent( Display         : IMMEDIATE DispPtr;
+                            WindowID        : IMMEDIATE Window;
+                            Event_Mask      : IMMEDIATE Mask;
+                            VAR Event       : XEvent    ): C_Bool;  EXTERNAL;
+
+#ifdef __alpha   
+[EXTERNAL ('XCheckTypedWindowEvent')]
+#endif 
+FUNCTION XCheckTypedWindowEvent
+                          ( Display         : IMMEDIATE DispPtr;
+                            WindowID        : IMMEDIATE Window;
+                            EventKind       : IMMEDIATE EventType;
+                            VAR Event       : XEvent    ): C_Bool;  EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XCreateGC')]
+#endif  
+FUNCTION XCreateGC        ( Display         : IMMEDIATE DispPtr; 
+                            DrawableID      : IMMEDIATE Drawable;
+                            ValueMask       : IMMEDIATE Mask;
+                            VAR Vals        : XGCValues ): GC;      EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XCreatePixmap')]
+#endif  
+FUNCTION XCreatePixmap    ( Display         : IMMEDIATE DispPtr;
+                            DrawableID      : IMMEDIATE Drawable;
+                            Width,Height    : IMMEDIATE INTEGER;
+                            Depth           : IMMEDIATE INTEGER   ): PixMap;  EXTERNAL;
+
+
+
+
+
+#ifdef __alpha
+[EXTERNAL ('XCreateSimpleWindow')]
+#endif                                
+FUNCTION XCreateSimpleWindow
+                         ( Display         : IMMEDIATE DispPtr; 
+                           Parent          : IMMEDIATE Window; 
+                           XPos            : IMMEDIATE INTEGER;
+                           YPos            : IMMEDIATE INTEGER;   
+                           Width           : IMMEDIATE INTEGER;
+                           Height          : IMMEDIATE INTEGER;
+                           BorderWidth     : IMMEDIATE INTEGER;
+                           BorderColor     : IMMEDIATE Pixel;
+                           Background      : IMMEDIATE Pixel    ): Window;    EXTERNAL;
+
+#ifdef __alpha   
+[EXTERNAL ('XCreateWindow')]
+#endif 
+FUNCTION XCreateWindow   ( Display         : IMMEDIATE DispPtr;
+                           Parent          : IMMEDIATE Window;
+                           X,Y             : IMMEDIATE INTEGER;
+                           Width,Height    : IMMEDIATE INTEGER;
+                           BorderWidth     : IMMEDIATE INTEGER;
+                           Depth,Class     : IMMEDIATE INTEGER;
+                           Visual          : IMMEDIATE VisPtr;
+                           ValueMask       : IMMEDIATE Mask;
+                           Attributes      : XSetWindowAttributes
+                                                     ): Window;     EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XDefaultColormap')]
+#endif  
+FUNCTION XDefaultColormap( Display         : IMMEDIATE DispPtr; 
+                           ScreenID        : IMMEDIATE Screen   ): ColorMap;  EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XDefaultDepth')]
+#endif  
+FUNCTION XDefaultDepth   ( Display         : IMMEDIATE DispPtr;
+                           ScreenID        : IMMEDIATE Screen   ): INTEGER;   EXTERNAL;
+
+
+#ifdef __alpha   
+[EXTERNAL ('XDefaultGC')]
+#endif 
+FUNCTION XDefaultGC      ( Display         : IMMEDIATE DispPtr;
+                           ScreenID        : IMMEDIATE Screen   ): GC;        EXTERNAL;
+
+#ifdef __alpha   
+[EXTERNAL ('XDefaultRootWindow')]
+#endif 
+FUNCTION XDefaultRootWindow
+                         ( Display         : IMMEDIATE DispPtr  ): Window;    EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XDefaultScreen')]
+#endif  
+FUNCTION XDefaultScreen  ( Display         : IMMEDIATE DispPtr  ): Screen;    EXTERNAL;
+
+#ifdef __alpha   
+[EXTERNAL ('XDefaultVisual')]
+#endif 
+FUNCTION XDefaultVisual  ( Display         : IMMEDIATE DispPtr;
+                           ScreenID        : IMMEDIATE Screen   ): VisPtr;    EXTERNAL;
+
+
+
+
+
+
+#ifdef __alpha   
+[EXTERNAL ('XEventsQueued')]
+#endif 
+FUNCTION XEventsQueued   ( Display         : IMMEDIATE DispPtr;
+                           Mode            : IMMEDIATE INTEGER  ): INTEGER;   EXTERNAL;
+
+#ifdef __alpha   
+[EXTERNAL ('XGetGeometry')]
+#endif 
+FUNCTION XGetGeometry    ( Display         : IMMEDIATE DispPtr;
+                           Target          : IMMEDIATE Drawable;
+                           VAR Root        : Window;
+                           VAR X,Y         : INTEGER;
+                           VAR Width       : INTEGER;
+                           VAR Height      : INTEGER;
+                           VAR Bdr_Wd      : INTEGER;
+                           VAR Depth       : INTEGER  ): Status;    EXTERNAL;
+
+#ifdef __alpha   
+[EXTERNAL ('XLoadFont')]
+#endif 
+FUNCTION XLoadFont       ( Display         : IMMEDIATE DispPtr; 
+                           VAR FontName    : CString  ): Font;      EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XLoadQueryFont')]
+#endif  
+FUNCTION XLoadQueryFont  ( Display         : IMMEDIATE DispPtr; 
+                           VAR FontName    : CString  ): FSPtr;     EXTERNAL;
+
+#ifdef __alpha   
+[EXTERNAL ('XLookupColor')]
+#endif 
+FUNCTION XLookupColor    ( Display         : IMMEDIATE DispPtr;
+                           Map             : IMMEDIATE ColorMap;
+                           VAR ColorName   : CString;
+                           VAR Color,Exact : XColor   ): Status;    EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XLookupString')]
+#endif  
+FUNCTION XLookupString   ( VAR Event       : XEvent;
+                           VAR Buffer      : CString;
+                           BufLen          : IMMEDIATE INTEGER;
+                           VAR Key         : KeySym;
+                           Status          : IMMEDIATE PTR
+                                                      ): INTEGER;   EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XOpenDisplay')]
+#endif  
+FUNCTION XOpenDisplay    ( VAR Name        : CString  ): DispPtr;   EXTERNAL;
+
+
+#ifdef __alpha   
+[EXTERNAL ('XParseColor')]
+#endif 
+FUNCTION XParseColor     ( Display         : IMMEDIATE DispPtr;
+                           Map             : IMMEDIATE ColorMap;
+                           VAR Name        : CString;
+                           VAR Color       : XColor   ): Status;    EXTERNAL;
+
+
+#ifdef __alpha   
+[EXTERNAL ('XQueryFont')]
+#endif 
+FUNCTION XQueryFont      ( Display         : IMMEDIATE DispPtr; 
+                           FontID          : IMMEDIATE Font     ): FSPtr;     EXTERNAL; 
+
+
+#ifdef __alpha
+[EXTERNAL ('XRootWindow')]
+#endif  
+FUNCTION XRootWindow     ( Display         : IMMEDIATE DispPtr; 
+                           ScreenID        : IMMEDIATE Screen   ): Window;    EXTERNAL;
+
+#ifdef __alpha
+[EXTERNAL ('XTextWidth')]
+#endif  
+FUNCTION XTextWidth      ( FntStrPtr       : IMMEDIATE FSPtr; 
+                           VAR Str         : CString;
+                           StrLen          : IMMEDIATE INTEGER  ): INTEGER;   EXTERNAL; 
+
+#ifdef __alpha
+[EXTERNAL ('XWhitePixel')]
+#endif  
+FUNCTION  XWhitePixel    ( Display         : IMMEDIATE DispPtr; 
+                           ScreenID        : IMMEDIATE Screen   ): Pixel;     EXTERNAL;
+
+
+
+
+
+
+
+
+
+{*****************************************************************************}
+{*                                                                           *}
+{*                          Set "XBound" Flag                                *}
+{*                                                                           *}
+{*****************************************************************************}
+
+#define X_Bound
+#endif

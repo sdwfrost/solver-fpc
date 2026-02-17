@@ -1,0 +1,40 @@
+
+Installation Instructions for Solver
+------------------------------------
+
+Please see Installation manual for more detailed instructions.
+
+
+1. Edit Makefile in this directory and set the SSD variable to the
+directory where you are installing solver.
+
+2. Type 'make <os>' where <os> is one of 'osf', 'sunos' or 'solaris', eg:
+
+make solaris	- installs solver on Sun Solaris 2.x machines
+make sunos	- installs solver on Sun SunOS 4.x machines
+make osf1	- installs solver on DEC OSF1 (Alpha) machines
+
+That's it.
+
+Problems:
+---------
+
+1. Its possible for both link-time and run-time problems to occur on
+Sun Solaris 2.x machines due to problems with the LD_LIBRARY_PATH 
+environment variable.  This is sometimes caused by different versions
+of the X11 library being on the system.
+
+If you have a link problem with utilsrc/plotter, try un-setting your
+LD_LIBRARY_PATH variable:
+
+unsetenv LD_LIBRARY_PATH
+
+You may have to set an alternate SYS_X11_LIBDIR directory in the Makefile
+if you have OpenWindows installed in a strange place.
+
+2. Run time problems on Solaris machines are again normally due to
+LD_LIBRARY_PATH.  If you cleared this to do the compilation, reset it to
+the default, but make sure it includes /usr/openwin/lib, eg:
+
+setenv LD_LIBRARY_PATH /usr/openwin/lib:/usr/lib
+

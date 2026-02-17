@@ -1,0 +1,20 @@
+{************************************************************************}
+{**                                                                    **}
+{****                            SIR.CON                             ****}
+{**                                                                    **}
+{**     SIR compartmental epidemic model  (S + I + R = 1)              **}
+{**     dS/dt = -b*S*I                                                 **}
+{**     dI/dt =  b*S*I - g*I                                          **}
+{**     dR/dt =          g*I                                           **}
+{**                                                                    **}
+{**     C[1] = b (transmission rate)                                   **}
+{**     C[2] = g (recovery rate)                                       **}
+{**                                                                    **}
+{************************************************************************}
+
+CONST  NoofStaVar   = 3;
+       NoofHisVar   = 1;
+       NoofOptVar   = 3;
+       NoofPltVar   = 3;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;

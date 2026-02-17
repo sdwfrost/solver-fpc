@@ -1,0 +1,49 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            POPMOD1.DEF                             **}
+{**                                                                    **}
+{**        Model definition file for simple birth and death model      **}
+{**                           dN/dt=(Beta-Delta)*N                     **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 2/1/93     **}
+{**                                                                    **}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  {no history to initialise - do nothing}
+END;
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+BEGIN  {leave initialisation until run-time}
+END;
+
+
+
+
+PROCEDURE Get_Gradient( VAR Gradient:SVEC; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR dNdt,N,Beta,Delta:DOUBLE;
+
+BEGIN  N:=State[1];  
+       Beta:=Coeffs[1];  Delta:=Coeffs[2];
+       dNdt:=(Beta-Delta)*N;
+       Gradient[1]:=dNdt;
+END;
+
+
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR N:DOUBLE;
+
+BEGIN N:=State[1];
+      WITH memo DO
+      BEGIN opt[1]:=N;
+            plt[1]:=N;
+            his[1]:=0.0;         {this doesnt do anything in the model  }
+                                 {but it avoids an uninitialied variable}  
+      END;
+END;

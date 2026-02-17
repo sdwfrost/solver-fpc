@@ -1,0 +1,20 @@
+# lv-lp.yaml - Lotka-Volterra with logistic prey
+# dF/dt = r*F*(1-F/K) - a*F*E, dE/dt = a*F*E - m*E
+# C[1]=r, C[2]=K, C[3]=a, C[4]=m
+results: lv-lp_out.mx
+params: ""
+dt: 0.05
+start_time: 0.0
+output_interval: 0.1
+halt_time: 100.0
+coefficients:
+  - 1.0
+  - 50.0
+  - 0.1
+  - 0.5
+initial_state:
+  - 20.0
+  - 5.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 55.0

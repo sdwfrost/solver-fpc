@@ -1,0 +1,63 @@
+{************************************************************************}
+{*                                                                      *}
+{*                             CoITER.IDF                               *}
+{*                                                                      *}
+{*   ITERATOR definition file for discrete time cohort survival model   *}
+{*                       Na+1 = S(a-->a+1)Na                            *}
+{*                                                                      *}
+{*  The model has two parameters a0=Coeffs[1] and power which is an     *}
+{*  integer whose value is set by ROUNDING Coeffs[2] to the nearest     *}
+{*  integer. The survival from age zero to age a is given by            *}
+{*                    S(0,a)=exp( -(a/a0)^power )                       *}
+{*  where ^ means "raised to the power". Hence the survival from age a  *}
+{*  to age a+1 is                                                       *}
+{*            S(a,a+1)=exp( -((a+1)/a0)^power + (a/a0)^power) )         *}
+{*                                                                      *}
+{************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeff:CVEC; time:LONGINT );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeff:CVEC );
+BEGIN Initial_State[1]:=1.0;
+END;
+
+
+
+FUNCTION Survival_To_Next_Class(A,A0:DOUBLE; power:INTEGER):DOUBLE;
+VAR Rat1,AoA0,Rat2,Ap1oA0:DOUBLE; i:INTEGER;
+BEGIN AoA0:=A/A0; Rat1:=1.0; FOR i:=1 TO Power DO Rat1:=Rat1*AoA0;
+      Ap1oA0:=(A+1)/A0; Rat2:=1.0; FOR i:=1 TO Power DO Rat2:=Rat2*Ap1oA0;
+      Survival_To_Next_Class:=exp(-Rat2+Rat1)
+END;
+
+
+
+PROCEDURE Get_Next( VAR NextValue:ESVEC; CurState:SVEC;
+                                              Coeffs:CVEC; time:LONGINT );
+VAR A0,A,Na,DeltaA:DOUBLE;  power:INTEGER;
+BEGIN Na:=CurState[1];
+      A0:=Coeffs[1]; Power:=ROUND(Coeffs[2]);
+      IF Power>10 THEN Power:=10;
+      IF Power<1 THEN Power:=1;
+      A:=time;
+      IF Na>1E-10 THEN Nextvalue[1]:=Na*Survival_To_Next_Class(A,A0,power)
+                  ELSE NextValue[1]:=Na;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CurState:SVEC;
+                                               Coeff:CVEC; time:LONGINT );
+
+BEGIN WITH memo DO
+      BEGIN plt[1]:=CurState[1];
+            opt[1]:=CurState[1];
+      END;
+END;
+

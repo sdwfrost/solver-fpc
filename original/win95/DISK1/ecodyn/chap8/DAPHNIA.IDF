@@ -1,0 +1,125 @@
+{************************************************************************}
+{*                                                                      *}
+{*                            DAPHNIA.IDF                               *}
+{*                                                                      *}
+{*    Author WSC Gurney                            Last Update 13/4/95  *}
+{************************************************************************}
+
+VAR Gamma,Psi,Linf_max:DOUBLE;
+
+
+
+FUNCTION GetSigmaLsq( VAR CurS:SVEC  ):DOUBLE;
+VAR i:INTEGER; SigmaLsq,L,NL:DOUBLE;
+BEGIN SigmaLsq:=0.0;
+      FOR i:=NoAgeClass+1 TO NoofStaVar
+          DO BEGIN L:=CurS[i-NoAgeClass];
+                   NL:=CurS[i];
+                   SigmaLsq:=SigmaLsq+NL*L*L;
+             END;
+      GetSigmaLsq:=SigmaLsq
+END;
+
+
+
+
+FUNCTION GetFoodFactor( FSR,SigmaLsq:DOUBLE; VAR CurS:SVEC ):DOUBLE;
+VAR Rat,OneMinR,FoFh:DOUBLE;     
+BEGIN IF SigmaLsq<1E-20 THEN Rat:=1E20
+                        ELSE Rat:=FSR/Alpha/SigmaLsq;
+      OneMinR:=1.0-Rat;
+      IF OneMinR<1E-20 THEN FoFh:=1E20 ELSE FoFh:=Rat/OneMinR;
+      GetFoodFactor:=FoFh/(1+FoFh);
+END;
+
+
+
+
+FUNCTION GetTotOffspring( FoodFactor,Lm:DOUBLE; VAR CurS:SVEC ):DOUBLE;
+VAR i:INTEGER; Ot,L,B:DOUBLE;
+BEGIN Ot:=0.0;
+      FOR i:=NoAgeClass+1 TO NoofStaVar
+        DO BEGIN L:=CurS[i-NoAgeClass];
+                 IF L<Lm THEN B:=0.0
+                         ELSE B:=Psi*FoodFactor*L*L;
+                 Ot:=Ot + B*CurS[i];
+           END;
+       GetTotOffspring:=Ot;
+END;
+
+
+
+
+PROCEDURE Get_Initial_State( VAR Init_St:SVEC; C:CVEC );
+VAR i:INTEGER; Rho:DOUBLE;
+BEGIN Rho:=C[2];
+      Gamma:=exp(-Mu/3.0);
+      Psi:=(1-Kappa)*Eps*Alpha/Rho/Lr/Lr/Lr;
+      Linf_max:=Kappa*Eps*Alpha/Mu;
+
+      Init_St[NoAgeClass+1]:=Nzero;
+      FOR i:=NoAgeClass+2 TO NoofStaVar
+            DO Init_St[i]:=S*Init_St[i-1];
+      Init_St[1]:=Lr;
+      FOR i:=2 TO NoAgeClass
+        DO Init_St[i]:=Linf_max+Gamma*(Init_St[i-1]-Linf_max);
+END;
+
+
+
+PROCEDURE Get_Next( VAR NxtS:SVEC; CurS:SVEC; C:CVEC; t:LONGINT );
+
+VAR i                                                    :INTEGER;
+    FoodSupRate,SigmaLsq,Ot,FoodFactor,OneMinR,Lm,Linf_t :DOUBLE;
+
+
+BEGIN FoodSupRate:=C[1]; Lm:=C[3];
+      SigmaLsq:=GetSigmaLsq( CurS );
+      FoodFactor:=GetFoodFactor( FoodSupRate, SigmaLsq, CurS ); 
+      Ot:=GetTotOffspring( FoodFactor,Lm, CurS );
+      
+
+      {******************  update length-at-age curve  ****************}
+
+      Linf_t:=Linf_max*FoodFactor;
+      NxtS[1]:=Lr;
+      FOR i:=2 TO NoAgeClass 
+          DO NxtS[i]:=Linf_t+Gamma*(CurS[i-1]-Linf_t);
+
+
+      {********************** update age distribution *******************}
+
+      NxtS[NoAgeClass+1]:=Ot;
+      FOR i:=NoAgeClass+2 TO NoofStaVar
+          DO IF CurS[i-1]>1E-20 THEN NxtS[i]:=S*CurS[i-1]
+                                ELSE NxtS[i]:=CurS[i-1];
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CurS:SVEC; C:CVEC; t:LONGINT );
+
+VAR i:INTEGER;  Nadults,Njuvs,SigNLS,FF,FoFh,L,Lm:DOUBLE;
+
+BEGIN  Nadults:=0.0; Njuvs:=0.0; SigNLS:=0.0; Lm:=C[3];
+       FOR i:=NoAgeClass+1 TO NoofStaVar
+       DO BEGIN L:=CurS[i-NoAgeClass];
+                SigNLS:=SigNLS+L*CurS[i];
+                IF L<Lm THEN Njuvs:=Njuvs+CurS[i]
+                        ELSE Nadults:=Nadults+CurS[i];
+          END;
+       WITH memo
+       DO BEGIN  if SigNLS>1e-20 then FF:=C[1]/Alpha/SigNLS else FF:=1e20;
+                 if FF>1.0 then FF:=0.9999; FoFh:=FF/(FF-1);
+                 opt[1]:=Njuvs; opt[2]:=Nadults; opt[3]:=FoFh;
+                 plt[1]:=Njuvs; plt[2]:=Nadults;
+                 his[1]:=0.0;
+          END;
+END;
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeff:CVEC; time:LONGINT );
+BEGIN
+END;
+

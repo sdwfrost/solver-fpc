@@ -1,0 +1,16 @@
+# lv.yaml - Simple Lotka-Volterra (Ch.6)
+# C[1]=r (=alpha in scaled form)
+results: lv_out.mx
+params: ""
+dt: 0.05
+start_time: 0.0
+output_interval: 0.1
+halt_time: 50.0
+coefficients:
+  - 1.0
+initial_state:
+  - 5.0
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 10.0

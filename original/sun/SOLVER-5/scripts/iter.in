@@ -1,0 +1,146 @@
+#! /bin/sh -f
+#  NB THIS IS A BOURNE SHELL SCRIPT
+#############################################################################
+#                                                                           #
+#                                   ITER                                    #
+#                                                                           #
+#        Prepare, compile, link and go macro for ITERATOR on SUN X11        #
+#                                                                           #
+#   Author:S Tobia                               Last Update:17/11/95       #
+#                                                                           #
+#                                                                           #
+#############################################################################
+#
+#
+case ${SOLVERPATH-!} in
+  !) MP='SYS_MODULES_PATH'; SP='SYS_TOOLSRC_PATH';;
+  *) MP=$SOLVERPATH'/modules';   SP=$SOLVERPATH'/toolsrc'
+esac
+#
+X11LIBDIR='SYS_X11_LIBDIR'
+#
+ARCH=`uname -s`.`uname -r`
+case $ARCH in
+        SunOS.5.*) PCOPTS='-C -w -g';
+                   LIBS='-lnsl -lsocket';;
+        SunOS.*)   PCOPTS='-C -w -g';
+                   LIBS='';;
+        OSF1*)     PCOPTS='-C all -nowarn -g';
+                   LIBS='';;
+        *) echo "$0: architecture not supported, stop."; exit 1;;
+esac
+#
+echo '  '; 
+echo '*************************** ITER Rev SYS_SOLVER_VER *****************************'
+echo '  ';
+#
+if [ $# = 0 ]
+   then echo 'ITER SYS_SOLVER_VER --- Useage: iter <problem name> '
+        echo '  '; echo '  '
+   else 
+       echo 'Set-up  : Problem    = '$1
+       echo
+       if test -r $1'.icf'
+          then echo 'Copying:  '$1'.icf ----> itercons.inc'
+               cp $1'.icf' itercons.inc
+               ConStat='Good'
+          else echo 'Copying:'
+                     ConStat='NoCons'
+       fi
+       if test -r $1'.idf'
+          then echo '          '$1'.idf ----> iterdefs.inc'
+               cp $1'.idf' iterdefs.inc
+               DefStat='Good'
+          else DefStat='NoDef'
+       fi
+       if test -r $SP/iterator.p
+          then echo '          '$SP'/iterator.p ----> iterator.p'
+               cp $SP'/iterator.p' iterator.p
+               ItrStat='Good'
+          else ItrStat='NoItr'
+       fi
+
+
+
+
+
+
+
+
+
+
+
+
+       if [ $DefStat$ConStat$ItrStat = 'GoodGoodGood' ]
+           then echo '  '; echo 'Compiling....'; echo '  ';
+                Launch='NoGo'
+                if pc $PCOPTS -I$MP -I$SP -L$MP iterator.p -o $1.iterator -lsolv $LIBS $X11LIBDIR -lX11
+                   then echo 'Compile and Link OK'
+                        Launch='Go'
+                   else echo '  ';
+                        echo 'TERMINATING - compiler errors'
+                        Launch='NoGo'
+                   fi
+           else echo '   ';
+                echo 'TERMINATING - unable to find file(s):'
+                Launch='NoGo'
+                if [ $ConStat = 'NoCons' ]
+                   then echo '         ---> '$1'.icf <----'
+                fi
+                if [ $DefStat = 'NoDef' ]
+                   then echo '         ---> '$1'.idf <----'
+                fi
+                if [ $ItrStat = 'NoItr' ]
+                   then echo '         ---> iterator.p <----'
+                fi       
+       fi
+#
+#
+#
+#
+#
+#
+#
+#    
+############################################################################
+#                                   CLEAN UP                               #
+############################################################################
+   echo '  '
+   if test -f itercons.inc
+      then echo 'Clean-up: removing - itercons.inc'
+           rm itercons.inc
+      else echo 'Clean-up: removing - '     
+   fi
+   if test -f iterdefs.inc
+      then echo '                   - iterdefs.inc'
+           rm iterdefs.inc
+      else echo '                   - '   
+   fi
+   if test -f iterator.p
+      then echo '                   - iterator.p'
+           rm iterator.p
+      else echo '                   - '     
+   fi
+
+
+#
+#
+#
+############################################################################
+#                 LAUNCH APPLICATION - IF IT'S BEEN CREATED                #
+############################################################################
+#    
+     if [ $Launch = 'Go' ]
+       then echo
+            echo 'Launching '$1'.iterator'
+            $1.iterator
+     fi
+fi
+#
+############################################################################
+#                                  WRITE FOOTER                            #
+############################################################################
+#
+echo
+echo '**********************************************************************'
+echo

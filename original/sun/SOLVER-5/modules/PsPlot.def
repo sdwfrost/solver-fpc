@@ -1,0 +1,122 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                                PsPlot.def                                *}
+{*                                                                          *}
+{*       Header file for PostScript plotting extensions to PlotLib          *}
+{*                                                                          *}
+{*  Author: WSC Gurney                                Last Update: 25/05/95 *}
+{*                                                                          *}
+{****************************************************************************}
+
+{****************************************************************************}
+{*                               DEPENDENCIES                               *}
+{*                                                                          *}
+{****************************************************************************}
+
+#include "TurboP.def"
+#include "WinLib.def"
+#include "PlotLib.def"
+
+{****************************************************************************}
+{*                          DOUBLE INCLUSION CHECK                          *}
+{****************************************************************************}
+
+#ifndef PSPlot_def
+
+{***************************************************************************}
+{*                                                                         *}
+{*                            EXPORTED CONSTANTS                           *}
+{*                                                                         *}
+{***************************************************************************}
+
+
+CONST PS_FrmOrigX = 1250;  PS_FrmOrigY = 1000; 
+      PS_FrmHt    = 3000;  PS_FrmWd    = 4000;
+
+      PS_StdChrHt = 120;  {tenths of a point <--> 12 point std type    }
+      PS_AvChrAsp = 0.5;  {fudge since the PS interpreter cant return  }
+                          {string widths to the outside world          }
+
+
+{****************************************************************************}
+{*                           SERVICE ROUTINES                               *}
+{*                                                                          *}
+{****************************************************************************}
+{* PS_InitPlot           -  Expects a properly initialised PlotInfo record  *}
+{*                          to be passed to it as ScreenPI. It then copies  *}
+{*                          the appropriate parts of that info into PS_PI   *}
+{*                          as well as setting the Frame information in     *}
+{*                          PS_PI to the standard PostScript Frame defined  *}
+{*                          by the global constants PS_Frm(mumble).         *}
+{* PS_SetForPlotting     -  Sets the PostScript interpreter into a state in *}
+{*                          which real world data mapped using ListMap to   *}
+{*                          apply the transformation defined by PS_InitPlot *}
+{*                          will fall correctly into the frame. Analogous   *}
+{*                          to SetFor Drawing.                              *}
+{* PS_RestoreAfterPlot   -  Restores PS interpreter graphics state after    *}
+{*                          ploting curves. You need to call this if you    *}
+{*                          intend the PS output you produce to be capable  *}
+{*                          of being assembled into composite pages.        *}
+{****************************************************************************}
+
+PROCEDURE PS_InitPlot( VAR PS_PI:PlotInfo;  ScreenPI:PlotInfo);      EXTERNAL;
+PROCEDURE PS_SetForPlotting( VAR P:PlotInfo; VAR T:text);            EXTERNAL;
+PROCEDURE PS_RestoreAfterPlot( VAR T:text );                         EXTERNAL;
+
+
+{***************************************************************************}
+{*                            LINE DRAWING                                 *}
+{*                                                                         *}
+{***************************************************************************}
+{* PS_Line     - Outputs to text file T the PS instructions to draw a line *}
+{*               from X1 Y1 to X2 Y2.                                      *}
+{* PS_PolyLine - Outputs to text file T the PS instructions to join all    *}
+{*               the points in the pointlist P. Use in preference to       *}
+{*               repeated calls to PS_Line since it produces half the      *}
+{*               number of PS instructions.                                *}
+{***************************************************************************}
+
+PROCEDURE PS_PolyLine( P:PointList; VAR T:text );                   EXTERNAL;
+PROCEDURE PS_Line( X1,Y1,X2,Y2:INTEGER; VAR T:text );               EXTERNAL;
+
+
+
+
+{***************************************************************************}
+{*                            POINT MARKING                                *}
+{*                                                                         *}
+{***************************************************************************}
+{* PS_PlotMark - Outputs to text file T the PS instructions to draw a mark *}
+{*               of type M at X Y.                                         *}
+{* PS_PolyMark - Outputs to text file T the PS instructions to mark all    *}
+{*               the points in the pointlist P with a mark of type M.      *}
+{*               Use in preference to repeated calls to PS_PlotMark since  *}
+{*               it produces half the number of PS instructions.           *}
+{***************************************************************************}
+
+PROCEDURE PS_PlotMark( X,Y:INTEGER; M:MarkType; VAR T:text);        EXTERNAL;
+PROCEDURE PS_PolyMark( P:PointList; M:MarkType; VAR T:text);        EXTERNAL;
+
+
+
+{***************************************************************************}
+{*                           FRAME PLOTTING                                *}
+{*                                                                         *}
+{***************************************************************************}
+{* PS_PlotFrame - Exactly analogous to DrawFrame in PlotLib                *}
+{***************************************************************************}
+
+PROCEDURE PS_PlotFrame( P:PlotInfo; VAR T:text);                    EXTERNAL;
+
+
+
+
+{****************************************************************************}
+{*                    Set double inclusion check on                         *}
+{****************************************************************************}
+
+#define PSPlot_def
+
+#endif
+
+

@@ -1,0 +1,32 @@
+{******************************************************************************}
+{*                                                                            *}
+{*                               UnixIO.def                                   *}
+{*                                                                            *}
+{******************************************************************************}
+{*                                                                            *}
+{*               Pascal Bindings for standard C IO functions                  *}
+{*                                                                            *}
+{*   Author: WSC Gurney                               Last Update: 11/05/95   *}
+{*                                                                            *}
+{******************************************************************************}
+
+#ifndef TurboP_def             {check for presence of Turbo Pascal definitions }
+#include "TurboP.def"          {if not present already then include them       }
+#endif
+
+#ifndef UnixIO_def             { skip inclusion if definitions already present }
+
+FUNCTION fopen ( Name,Mode:IMMEDIATE PTR )              :PTR;     EXTERNAL;
+FUNCTION fclose( Stream:IMMEDIATE PTR    )              :INTEGER; EXTERNAL;
+FUNCTION fflush( Stream:IMMEDIATE PTR    )              :INTEGER; EXTERNAL;
+FUNCTION fread ( Buf:IMMEDIATE PTR; Size,N:IMMEDIATE LONGINT;
+                                Stream:IMMEDIATE PTR )  :INTEGER; EXTERNAL;  
+FUNCTION fwrite( Buf:IMMEDIATE PTR; Size,N:IMMEDIATE LONGINT;
+                                Stream:IMMEDIATE PTR)   :INTEGER; EXTERNAL; 
+FUNCTION fseek ( Stream:IMMEDIATE PTR;
+                   offset,mode:IMMEDIATE LONGINT )      :INTEGER; EXTERNAL;
+
+
+#define UnixIO_def             { set  "file has been included" flag            }
+
+#endif

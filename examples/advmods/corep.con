@@ -1,0 +1,17 @@
+{************************************************************************}
+{**                                                                    **}
+{**                             CoREP.con                              **}
+{**                                                                    **}
+{**   SOLVER constant file for cohort survival & reproduction model    **}
+{**           dN(a)/da = -Delta(a)*N(a)   dB/da = Fec(a)*N(a)          **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 2;
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 3;    {C[1]=a0  C[2]=aM  C[3]=Beta}
+       RingBufLen   = 0;
+
+       power=1;

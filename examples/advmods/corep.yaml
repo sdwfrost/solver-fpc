@@ -1,0 +1,16 @@
+# corep.yaml - Cohort survival and reproduction
+# C[1]=a0, C[2]=aM, C[3]=Beta
+# Initial state set by Get_Initial_State (S[1]=1.0, S[2]=0.0)
+results: corep_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.1
+halt_time: 10.0
+coefficients:
+  - 5.0
+  - 2.0
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 1.2

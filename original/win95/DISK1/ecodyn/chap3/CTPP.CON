@@ -1,0 +1,41 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                                  CTPP.CON                                 *}
+{*                                                                           *}
+{*      SOLVER constant file for logistic prey + type II predator model      *}
+{*                                                                           *}
+{*   State Variables:    S[1] <--- Prey population, F                        *}
+{*                       S[2] <--- Predator population, C                    *}
+{*                                                                           *}
+{*   Coefficients   :    C[1] <--- Predator death rate, delta                *}
+{*                       C[2] <--- Prey carrying capacity,     K             *}
+{*                                                                           *}
+{*   Outputs (Screen):   plt[1] <-- F(t)                                     *}
+{*                       plt[2] <-- C(t)                                     *}
+{*            (File) :   opt[1] <-- F(t)                                     *}
+{*                       opt[2] <-- C(t)                                     *}
+{*                                                                           *}
+{*                                                                           *}
+{*  Constants:  r  (1)   - prey intrinsic growth rate                        *}
+{*              Fh (1)   - half saturation prey population                   *}
+{*              Im (2)   - predator max uptake rate                          *}
+{*              eps(0.1) - prey to pred. conversion rate                     *}
+{*                                                                           *}
+{*   Notes: 1) With given params, there is no interior ss with delta>0.2     *}
+{*          2) With given params and delta=0.1 stab boundary is at K=3       *}
+{*          3) With given params and delta=0.1 and K=4 the oscillation       *}
+{*             period is about 50 - make run t=0 --> 500, dtmin=0.01         *}                                               
+{*                                                                           *}
+{*****************************************************************************}
+
+CONST NoofStaVar   = 2;
+      NoofHisVar   = 1;
+      NoofOptVar   = 2;
+      NoofPltVar   = 2;
+      NoofCoeffs   = 2;
+      RingBufLen   = 0;
+
+      r=1.0;
+      Fh=1.0;
+      Im=2.0;
+      eps=0.1;

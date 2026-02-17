@@ -1,0 +1,41 @@
+{************************************************************************}
+{*                                                                      *}
+{*                              PREYPRED.ICF                            *}
+{*                                                                      *}
+{*        ITERATOR constant file for spatial prey-predator model        *}
+{*                                                                      *}
+{*  State Variables:  S[i] <--- C[i]      i=1..NoOfNodes                *}
+{*                    S[i] <--- F[i]      i=NoOfNodes+1 .. NoOfStaVar   *}
+{*                                                                      *}
+{*  Coefficients:     C[1] <--- K         carrying capacity (ind/seg)   *}
+{*                    C[2] <--- alpha     dispersal parameter           *}
+{*                    C[3] <--- threshold                               *}
+{*                    C[4] <--- if t=C[4] then dist ---> dist.mx        *}
+{*                                                                      *}
+{*  Outputs (Screen)  plt[1] <--- Pred popn 30 nodes in from edge       *}
+{*                    plt[2] <--- Pred popn 10 nodes in from edge       *}
+{*          (File)    opt[1] = plt[1]                                   *}
+{*                    opt[2] = plt[2]                                   *}
+{*                                                                      *}
+{*  Constants : r (0.2)      prey intrinsic growth rate                 *}
+{*              Um(2)        pred max uptake rate                       *}
+{*              Xi(0.95)     pred survival                              *}
+{*              eps(0.1)     prey-pred conversion                       *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST  NoOfNodes    = 200;
+       NoofStaVar   = 2*NoOfNodes;
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 4;   {K,alpha,threshold,tdump}
+       RingBufLen   = 0;
+
+       r=0.2;
+       Um=2.0;
+       Xi=0.95;
+       eps=0.1;
+       
+     

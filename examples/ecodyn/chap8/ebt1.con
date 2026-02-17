@@ -1,0 +1,57 @@
+{************************************************************************}
+{**                                                                    **}
+{****                            EBT1.CON                            ****}
+{**                                                                    **}
+{**  This code represents a population with "Cohorts" (50) cohorts     **}
+{**  Each cohort is characterised by "IstateVars" (3) variables. There **}
+{**  are no auxiliary variables so the only extra variable is "clock"  **}
+{**  which determines when each is ready to be detached from the       **}
+{**  stream of recruits and launched on the river of life.             **}
+{**                                                                    **}
+{**  THIS CODE DEPENDS ON USING AN OUTPUT TIME INTERVAL WHICH IS AN    **}
+{**  INTEGRAL SUB-MULTIPLE OF THE COHORT AGE-RANGE. The easiest way    **}
+{**  to achieve this is by using fixed time increments and a cohort    **}
+{**  age-range which are multiples e.g. t.i.=0.1,  c.a.r.=2.0          **}
+{**                                                                    **} 
+{**  The state variables are:                                          **}
+{**      S[1]............S[Cohorts]     <---- N[i] in cohort order     **}
+{**      S[Cohorts+1]....S[2*Cohorts]   <---- N[i]*Abar[i] in c.o.     **}
+{**      S[2*Cohorts+1]..S[3*Cohorts]   <---- N[i]*Wbar[i] in c.o.     **}
+{**      S[NoOfStaVar]                  <---- Clock                    **}
+{**                                                                    **}
+{** The only parameter is:        C[1]  <---- aM   maturation age      **}
+{**                                                                    **}
+{** Constants are:        theta (1)     <---- Resource supply rate     **}
+{**                       wR   (.01)    <---- weight at recruitment    **}
+{**                       eps  (5)      <---- relative offspring cost  **}
+{**                       delta (0.05)  <---- per capita mort rate     **}
+{**                                                                    **}
+{** Plot and Output variables are:                                     **}
+{**                   plt[1], opt[1]    <---- Total population         **}
+{**                   plt[2], opt[2]    <---- Recruitment rate         **}                                  
+{************************************************************************}
+
+
+CONST  Cohorts      = 50;
+       MaxAge       = 100;
+       IstateVars   = 3;
+       AuxVars      = 0;
+
+       NoofStaVar   = IstateVars*Cohorts+AuxVars+1;
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 1;    
+       RingBufLen   = 0;
+
+
+       Clock=NoofStaVar;       
+       ClockThreshold=0.99999999;       
+       CohortWidth=MaxAge/Cohorts;
+
+
+       theta = 1.0;
+       delta = 0.052;
+       eps   = 5.0;
+       wR    =0.01;
+       

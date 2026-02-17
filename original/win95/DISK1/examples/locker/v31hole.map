@@ -1,0 +1,51 @@
+{************************************************************************}
+{*                                                                      *}
+{*                         corbet/v3.1hole.def                          *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+
+{************************************************************************}
+{*                                                                      *}
+{*   Map definition file for "Corbet" model with symetric "lens"        *}
+{*   Latest emergence = phi. Minimum development for quiescence = delta *}
+{*                                                                      *}
+{************************************************************************}
+
+CONST PointsPerScan = 300;
+      NoOfCoeffs    = 4;   { k, phi,  delta, HoleWidth }
+
+
+TYPE CfVec = ARRAY[1..NoOfCoeffs] OF DOUBLE;
+
+
+FUNCTION Next( Now:DOUBLE; C:CfVec ):DOUBLE;
+
+VAR K,Phi,Delta,D0,D1,DI,ThetaI,Theta1,Theta0,OMD:DOUBLE;
+    Emerged,Quiescence:BOOLEAN; Guard:INTEGER;
+
+BEGIN K:=C[1]; Phi:=C[2]; Delta:=C[3];
+      D0:=0.0; Theta0:=Now;  Guard:=0;
+      REPEAT Guard:=Guard+1; Emerged:=FALSE; Quiescence:=FALSE;
+             D1:=D0+(1.0-Theta0)/K;
+             Theta1:=Theta0+K*(1.0-D0);
+             IF D1<Delta
+             THEN BEGIN D0:=D1; Theta0:=0.0; END
+             ELSE IF D1<1.0
+                  THEN Quiescence:=TRUE
+                  ELSE IF Theta1>Phi
+                       THEN Quiescence:=TRUE
+                       ELSE IF Theta1>1-Phi
+                            THEN BEGIN Emerged:=TRUE; Next:=Theta1 END
+                            ELSE BEGIN Emerged:=TRUE; Next:=1.0-Phi END;
+             IF Quiescence
+             THEN BEGIN OMD:=1.0-Delta;
+                        D0:=1.0-Phi*Delta+K*OMD*D0-OMD*Theta0;
+                        D0:=D0/(K*OMD+1.0-Phi);
+                        Theta0:=1.0-(1.0-Phi*Delta)/OMD;
+                        Theta0:=Theta0+D0*(1.0-Phi)/OMD;
+                  END;
+      UNTIL Emerged OR (Guard>100);
+END;
+

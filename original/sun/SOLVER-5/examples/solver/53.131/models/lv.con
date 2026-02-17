@@ -1,0 +1,19 @@
+{************************************************************************}
+{**                                                                    **}
+{**                               LV.CON                               **}
+{**                                                                    **}
+{**             Constant file for simple Lotka-Volterra model          **}
+{**             dF/dt = rF - aFE             dE/dt = aFE - mE          **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:24/12/92   **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 2;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 3;
+       RingBufLen   = 0;
+

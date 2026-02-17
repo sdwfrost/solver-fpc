@@ -1,0 +1,13 @@
+results: exp_out.mx
+params: ""
+dt: 0.1
+start_time: 0.0
+output_interval: 0.1
+halt_time: 10.0
+coefficients:
+  - 0.5
+initial_state:
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 1.2

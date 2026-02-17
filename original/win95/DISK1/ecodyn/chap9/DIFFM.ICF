@@ -1,0 +1,33 @@
+{************************************************************************}
+{*                                                                      *}
+{*                              DIFFM.ICF                               *}
+{*                                                                      *}
+{*           ITERATOR constant file for spatial spread model            *}
+{*                  N(t+delta,n) = Sum ( P_j N(t,n-j))                  *}
+{*                  with "tent" dispersal distribution                  *}
+{*                                                                      *}
+{*    State Variables:   S[i]  <---- Ni              i=1..500           *}
+{*    Parameters:        Co[1] <---- Node where initial popn located    *}
+{*                       Co[2] <---- alpha                              *}
+{*                       Co[3] <---- d0                                 *}
+{*                       Co[4] <---- when t=Co[4] currrent distribution *}
+{*                                   is written to an MxFile 'dist.mx'  *}
+{*                                                                      *}
+{*    Output (Screen) - plt[1] <---- mean individual position           *}
+{*                      plt[2] <---- variance in individual position    *}
+{*           (File)   - plt[1] <---- mean individual position           *}
+{*                      plt[2] <---- variance in individual position    *}
+{*                                                                      *}         
+{************************************************************************}
+
+
+CONST  MaxDisp=100;  
+
+       NoofStaVar   = 400;
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 4;
+       RingBufLen   = 0;
+
+       

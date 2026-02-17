@@ -1,0 +1,33 @@
+# Free Pascal compiled units and object files
+*.ppu
+*.o
+*.or
+
+# Compiled utility binaries
+utils/mxtx
+utils/txmx
+utils/joinmx
+utils/plotter
+utils/mkpg
+utils/mx2csv
+
+# Generated include files
+toolsrc/solvcons.inc
+toolsrc/solvdefs.inc
+toolsrc/solvint.inc
+toolsrc/solvswch.inc
+
+# Compiled solver executables
+examples/**/*.solver
+
+# MxFile output and plot output in examples
+examples/**/*.mx
+examples/**/*.tx
+examples/**/*.csv
+examples/**/*.tsv
+examples/**/*.ps
+examples/**/*.pdf
+examples/**/*.epsf
+
+# macOS
+.DS_Store

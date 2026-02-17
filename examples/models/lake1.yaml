@@ -1,0 +1,17 @@
+# lake1.yaml - Lake pollution (simple)
+# dP/dt = (R/V)*(Pr - P)
+# C[1]=R, C[2]=V, C[3]=Pr
+# Initial state set by Get_Initial_State (P=0)
+results: lake1_out.mx
+params: ""
+dt: 0.1
+start_time: 0.0
+output_interval: 0.5
+halt_time: 50.0
+coefficients:
+  - 10.0
+  - 100.0
+  - 5.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 6.0

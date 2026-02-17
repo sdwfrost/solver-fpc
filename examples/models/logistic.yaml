@@ -1,0 +1,17 @@
+# logistic.yaml - Logistic growth
+# dx/dt = r*x*(1-x/K)
+# C[1]=r, C[2]=K
+results: logistic_out.mx
+params: ""
+dt: 0.1
+start_time: 0.0
+output_interval: 0.1
+halt_time: 20.0
+coefficients:
+  - 1.0
+  - 100.0
+initial_state:
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 110.0

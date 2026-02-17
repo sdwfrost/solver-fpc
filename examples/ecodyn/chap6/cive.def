@@ -1,0 +1,45 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                  CIVE.DEF                            *}
+{*                                                                      *}
+{*              SOLVER definition file for model of competition         *}
+{*                         in a varying environment                     *}
+{*                                                                      *}
+{************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR I_S:SVEC; Coeffs:CVEC );
+var delta,Fh,epsUm:double;
+BEGIN I_S[1]:=1;  I_S[2]:=0.1;  I_S[3]:=0.1;
+END;
+
+
+
+PROCEDURE Get_Gradient(VAR G:SVEC; S:SVEC; C:CVEC; t:DOUBLE );
+var F,Ca,Cb,dFdt,dCadt,dCbdt,Theta,Ua,Ub,Y:double;
+
+BEGIN Y:=t-trunc(t);
+      F:=S[1]; Ca:=S[2]; Cb:=S[3];
+      if Y>(1-C[2]) then Theta:=C[1]/C[2] else Theta:=0.0;
+      Ua:=Ma*F/(F+Ha);  Ub:=Mb*F/(F+Hb);
+      dFdt:=Theta-Ua*Ca-Ub*Cb;
+      dCadt:=(eps*Ua-delta)*Ca;
+      dCbdt:=(eps*Ub-delta)*Cb;
+      G[1]:=dFdt;  G[2]:=dCadt;   G[3]:=dCbdt;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; C:CVEC; t:DOUBLE );
+BEGIN with memo
+      do begin opt[1]:=CS[2]; plt[1]:=CS[2]; his[1]:=0.0;
+               opt[2]:=CS[3]; plt[2]:=CS[3];
+         end;
+END;

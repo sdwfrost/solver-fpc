@@ -1,0 +1,84 @@
+#
+# Makefile for utilsrc.
+#
+# Last Update: 06/10/95
+#	- Sets perms on programs
+#	- Added network libraries for solaris
+#
+
+catch:
+	@echo 'Please give make a target operating system, choose from:'
+	@echo 'osf1 sunos solaris'
+	@echo 'eg: make solaris'
+ 
+# X11LIBDIR is set during Makefile processing. Default value is set
+# in the top level Makefile.
+#
+X11LIBDIR	= SYS_X11_LIBDIR
+
+# conditional macro assignments
+#
+osf1:= X11LIBDIR	=
+osf1:= RTCHECK		= -C all -nowarn
+osf1:= DEFINES		= -DOSF1
+osf1:= LIBS		=
+osf1:= WARNING		= "***"
+
+sunos:= RTCHECK		= -C -w
+sunos:= DEFINES		= -DSUNOS
+sunos:= LIBS		=
+sunos:= WARNING		= "*** Please ignore warnings about passing -L option to ld ***"
+
+solaris:= RTCHECK	= -C -w
+solaris:= DEFINES	= -DSOLARIS
+solaris:= LIBS		= -lnsl -lsocket
+
+PROGS1 = fft joinmx mkpg mxtx sgrid txmx
+PROGS2 = plotter
+PROGS  = $(PROGS1) $(PROGS2)
+SRCS   = fft.p joinmx.p mkpg.p mxtx.p plotter.p sgrid.p txmx.p
+OBJS   = fft.o joinmx.o mkpg.o mxtx.o plotter.o sgrid.o txmx.o
+OTHER  = Makefile
+
+MODULESINC = -I../modules
+SOLVLIBDIR = -L../modules
+SOLVLIB    = -lsolv
+X11LIB     = -lX11
+
+# -C runtime checking
+PFLAGS = $(MODULESINC) -g $(DEFINES) $(EXTRADEFINES) $(RTCHECK)
+
+# note that we build the programs in this
+# sub-directory, then copy them to the
+# destination directory.  The programs are
+# needed here to allow make to perform its
+# dependency check properly.
+
+sunos: all
+
+osf1: all
+
+solaris: all
+
+all: $(OBJS) $(PROGS)
+	@echo $(WARNING)
+	cp -p $(PROGS) ..
+
+$(PROGS1): $(OBJS)
+	$(PC) -o $@ $@.o $(SOLVLIBDIR) $(SOLVLIB)
+	chmod 755 $@
+
+$(PROGS2): $(OBJS)
+	$(PC) -o $@ $@.o $(SOLVLIBDIR) $(SOLVLIB) $(LIBS) $(X11LIBDIR) $(X11LIB)
+	chmod 755 $@
+
+clean:
+	-rm -f $(OBJS)
+	-rm -f $(PROGS)
+
+distclean: clean
+	@for i in $(PROGS) ;\
+	do \
+		rm -f ../$$i ; \
+	done
+

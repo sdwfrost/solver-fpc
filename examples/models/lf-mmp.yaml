@@ -1,0 +1,18 @@
+# lf-mmp.yaml - Logistic prey + Type I predator
+# C[1]=K, C[2]=Imax, C[3]=m
+results: lf-mmp_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.05
+halt_time: 20.0
+coefficients:
+  - 10.0
+  - 5.0
+  - 1.0
+initial_state:
+  - 5.0
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 15.0

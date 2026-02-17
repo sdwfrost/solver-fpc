@@ -1,0 +1,259 @@
+{*************************************************************************}
+{**                                                                     **}
+{**  SOLVSWCH.INC  -  Switch definition file for Rev 4 SOLVER.SWV ONLY  **}
+{**                                                                     **}
+{*************************************************************************}
+
+
+{**************************************************************************}
+{*                                                                        *}
+{*              SOLVSWCH.INC for fish fish model; "simpfish.def"          *}
+{*                    Defines spawn production and passes                 *}
+{*                    individuals between year classes                    *}
+{*                                                                        *}
+{*   AUTHOR: N. Broekhuizen                           LAST UPDATE: 21/1/93*}
+{**************************************************************************}
+
+VAR   foodfed,firstfood:DOUBLE;
+      hyst1,hyst2      :DOUBLE;
+      hyst3,hyst4      :DOUBLE;
+      thresh           :DOUBLE;
+      thresh2          :DOUBLE;
+      fed              :INTEGER;
+
+TYPE  FishRec = RECORD
+        N    : DOUBLE;
+        S    : DOUBLE;
+        R    : DOUBLE;
+      END;
+
+TYPE  PRec = RECORD
+       Lscl:DOUBLE;
+       Lind:DOUBLE;
+       Sscl:DOUBLE;  {structural wt as fraction of healthy wt}
+       Psi :DOUBLE;  {reserve wt as multiple of struct wt.   }
+       Tscl:DOUBLE;
+       Tind:DOUBLE;
+       Tlo :DOUBLE;
+       Thi :DOUBLE;
+       Vscl:DOUBLE;
+       Vind:DOUBLE;
+       Escl:DOUBLE;
+       Eind:DOUBLE;
+       Mscl:DOUBLE;
+       Mind:DOUBLE;
+       Mlo :DOUBLE;
+       thet:DOUBLE;
+       tmtr:DOUBLE;
+      END;
+
+
+
+VAR  FISH:FishRec;
+     P   :PRec;
+
+
+PROCEDURE GetParams(VAR C:CVEC; VAR P:PRec);
+BEGIN
+  P.Lscl:=0.51;
+  P.Lind:=3.58;
+  P.Sscl:=0.4;
+  P.Psi :=(1/P.Sscl)-1;
+  P.Tscl:=3;{3;}
+  P.Tind:=0.70;{0.65;}
+  P.Tlo :=0.5;{0.55;}{0.60;}
+  P.Thi :=1.25;{1.5}
+  P.Vscl:=0.005;
+  P.Vind:=0.8;
+  IF ((C[2]=1) OR (C[2]=11))
+    THEN P.Escl:={0.49}0.47
+    ELSE P.Escl:={0.92;}0.85;
+
+
+  P.Eind:=0;
+  P.Mscl:=0.04;{0.042;}
+  P.Mind:=0.75;{0.75;}
+  P.Mlo :=0.30;
+  P.thet:=3;{3.0;}
+  P.tmtr:=13;
+END;
+
+
+
+FUNCTION hat(x,y:REAL):REAL;
+{*CALCULATES x^y*}
+BEGIN
+  hat:=exp(y*ln(x));
+END;
+
+
+FUNCTION Low_C(S,R:DOUBLE):DOUBLE;
+BEGIN
+  Low_C:=P.Mlo*P.Mscl*hat(R+S,P.Mind)*exp(0.081*P.tmtr);
+END;
+
+FUNCTION Nat_C(S,R:DOUBLE):DOUBLE;
+BEGIN
+  Nat_C:=P.Mscl*hat(R+S,P.Mind)*exp(0.081*P.tmtr);
+END;
+
+FUNCTION Low_T(S,R:DOUBLE):DOUBLE;
+BEGIN
+  Low_T:=P.Tlo*hat(10,-0.035*P.tmtr)*P.Tscl/hat(S,P.Tind);
+END;
+
+FUNCTION Nat_T(S,R:DOUBLE):DOUBLE;
+BEGIN
+  Nat_T:=hat(10,-0.035*P.tmtr)*P.Tscl/hat(S,P.Tind);
+END;
+
+FUNCTION Lrg_T(S,R:DOUBLE):DOUBLE;
+BEGIN
+  Lrg_T:=P.Thi*hat(10,-0.035*P.tmtr)*P.Tscl/hat(S,P.Tind);
+END;
+
+
+
+{**************************************************************************
+
+                    ***  GET_SWITCH_FUNCTIONS  ***
+
+Functions that determine the value of switching functions are declared
+here betweem BEGIN and END.  For example:
+
+                         Values[1]:=cos(time);
+
+declares that the first switching variable will change state each time the
+cos of t changes sign.                 ************************************}
+
+
+PROCEDURE GET_SWITCH_FUNCTIONS( VAR values:SWFVEC;
+                                    state:SVEC; time:DOUBLE; coeffs:CVEC );
+CONST yrlen=365;
+      pi   = 3.1415927;
+VAR   eps  :DOUBLE;
+
+BEGIN
+  eps:=P.Escl*hat(state[2],-P.Eind);
+  IF time<126 THEN
+    values[1]:=sin(pi*time/7)+hyst1
+  ELSE
+    values[1]:=1;
+  values[2]:=sin(pi*time)+hyst2;
+  IF time<126 THEN
+    values[3]:=sin(pi*time/coeffs[1])+hyst3
+  ELSE
+    values[3]:=-1;
+  IF time<43
+    THEN
+      values[4]:=sin(pi*time/21)+hyst4
+    ELSE
+      values[4]:=1;
+
+  values[5] :=(state[3]/(state[2]*P.Psi))-thresh;
+  values[6] :=(state[3]/(state[2]*P.Psi))-thresh2;
+  values[7] :=1+P.thet*((state[3]/(state[2]*P.Psi))-1);
+  values[8] :=(1/Low_T(state[2],state[3])) - (state[4]/state[1]);
+  values[9] :=(1/Nat_T(state[2],state[3])) - (state[4]/state[1]);
+  values[10]:=(1/Lrg_T(state[2],state[3])) - (state[4]/state[1]);
+  values[11]:=eps*(state[4]/state[1])-Nat_C(state[2],state[3]);
+  values[12]:=eps*(1/Nat_T(state[2],state[3]))-Nat_C(state[2],state[3]);
+  values[13]:=eps*(1/Low_T(state[2],state[3]))-Nat_C(state[2],state[3]);
+  values[14]:=eps*(state[4]/state[1])-Low_C(state[2],state[3]);
+  values[15]:=eps*(1/Lrg_T(state[2],state[3]))-Low_C(state[2],state[3]);
+
+END;
+
+
+
+{**************************************************************************}
+
+
+
+
+
+
+
+
+{***************************************************************************
+
+                         ***  RESET_STATE  ***
+
+State and other variables may change their values at the time a "switch"
+occurs.  You can define those changes here, between the BEGIN and END
+statements.                            ************************************}
+
+
+
+PROCEDURE RESET_STATE( SwitchNo:INTEGER; TransTime:DOUBLE;
+                   HighToLowTrans: BOOLEAN;VAR State:SVEC; Coeffs:CVEC );
+
+VAR i    :INTEGER;
+    Spawn:DOUBLE;
+
+BEGIN
+    IF SwitchNo=1
+      THEN
+        BEGIN
+          hyst1:=-1*hyst1;
+          foodfed:=Coeffs[3]*(0.40/0.15)*(State[2]+State[3])*State[1];
+{*
+          IF ((Coeffs[2]=1) OR (Coeffs[2]=11))
+            THEN
+              foodfed:=firstfood;
+*}
+        END;
+  IF SwitchNo=2
+    THEN
+      BEGIN
+        hyst2:=-1*hyst2;
+        State[4]:=fed*foodfed;
+      END;
+  IF SwitchNo=3
+    THEN
+      BEGIN
+        hyst3:=-1*hyst3;
+        IF State[4]=0
+          THEN
+            BEGIN
+              fed:=1;
+              foodfed:=Coeffs[3]*(0.40/0.15)*(State[2]+State[3]);
+              foodfed:=foodfed*State[1];
+{*
+              IF ((Coeffs[2]=1) OR (Coeffs[2]=11))
+                THEN
+                  foodfed:=firstfood;
+*}
+              State[4]:=fed*foodfed;
+            END
+          ELSE
+            BEGIN
+              fed:=0;
+              foodfed:=0;
+              State[4]:=foodfed;
+            END;
+      END;
+  IF SwitchNo=4
+    THEN
+    IF ((Coeffs[2]<>1) OR (Coeffs[2]<>11))
+    THEN
+      BEGIN
+        State[1]:=State[1]-5/(3.1415923*exp(3*ln(1.4)));
+        hyst4:=-hyst4;
+        foodfed:=Coeffs[3]*(0.40/0.15)*(State[2]+State[3]);
+        foodfed:=foodfed*State[1];
+        State[4]:=fed*foodfed;
+      END;
+
+  IF SwitchNo=5
+    THEN
+      IF thresh=Coeffs[4]
+        THEN
+          thresh:=Coeffs[5]
+        ELSE
+          thresh:=Coeffs[4];
+END;
+
+
+{**************************************************************************}
+

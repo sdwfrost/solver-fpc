@@ -1,0 +1,17 @@
+{************************************************************************}
+{**                                                                    **}
+{**                             CoSLV.con                              **}
+{**                                                                    **}
+{**          SOLVER constant file for cohort survival model            **}
+{**                dN(a)/da = -Delta(a)*N(a)                           **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 2;    {a0,power}
+       RingBufLen   = 0;
+
+

@@ -1,0 +1,48 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            HARVLOG.DEF                             **}
+{**                                                                    **}
+{**     Model definition file for simple harvested logistic model      **}
+{**                         dx/dt=rx(1-x/K)-Y                          **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 17/2/93    **}
+{**                                                                    **}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  {no history to initialise - do nothing}
+END;
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+BEGIN  {leave initialisation until run-time}
+END;
+
+
+
+
+PROCEDURE Get_Gradient( VAR Gradient:SVEC; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR x,r,K,dxdt,Y:DOUBLE;
+
+BEGIN  x:=State[1];  r:=Coeffs[1];  K:=Coeffs[2]; Y:=Coeffs[3];
+       IF x>0 THEN dxdt:=r*x*(1 - x/K)-Y ELSE dxdt:=0;
+       Gradient[1]:=dxdt;
+END;
+
+
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR x:DOUBLE;
+
+BEGIN x:=State[1];
+      WITH memo DO
+      BEGIN opt[1]:=x;
+            plt[1]:=x;
+            his[1]:=0.0;         {this doesnt do anything in the model  }
+                                 {but it avoids an uninitialied variable}  
+      END;
+END;

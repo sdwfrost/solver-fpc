@@ -1,0 +1,20 @@
+{************************************************************************}
+{**                                                                    **}
+{**                              IGM2.CON                              **}
+{**                                                                    **}
+{**          SOLVER constant file for individual growth model          **}
+{**                 dWdt = A - M - R       A prop L*L                  **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:13/3/95    **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 1;
+       RingBufLen   = 0;
+
+

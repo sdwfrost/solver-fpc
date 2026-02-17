@@ -1,0 +1,19 @@
+# lv.yaml - Lotka-Volterra predator-prey
+# dF/dt = r*F - a*F*E, dE/dt = a*F*E - m*E
+# C[1]=r, C[2]=a, C[3]=m
+results: lv_out.mx
+params: ""
+dt: 0.05
+start_time: 0.0
+output_interval: 0.1
+halt_time: 50.0
+coefficients:
+  - 1.0
+  - 0.1
+  - 0.5
+initial_state:
+  - 10.0
+  - 2.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 25.0

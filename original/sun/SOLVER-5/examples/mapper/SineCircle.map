@@ -1,0 +1,30 @@
+{************************************************************************}
+{*                                                                      *}
+{*                             SineCircle.map                             *}
+{*                                                                      *}
+{************************************************************************}
+
+
+{************************************************************************}
+{*                                                                      *}
+{*             Map definition file for standard sine-circle map         *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST PointsPerScan = 500;
+      NoOfCoeffs    = 2;
+      pi = 3.141592654;
+
+TYPE CfVec = ARRAY[1..NoOfCoeffs] OF DOUBLE;
+
+
+FUNCTION Next( Now:DOUBLE; C:CfVec ):DOUBLE;
+
+VAR Nxt:DOUBLE;
+
+BEGIN Nxt:=Now + C[1] - (C[2]/2/pi)*sin(2*pi*Now);
+      Next:=ModOne(Nxt);
+END;
+

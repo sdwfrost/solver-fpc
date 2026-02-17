@@ -1,0 +1,25 @@
+{************************************************************************}
+{*                                                                      *}
+{*                            PopREP.ICF                                *}
+{*                                                                      *}
+{* ITERATOR constant file for disc. time population model with reprod.  *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 100;
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 3;    {C[1]=aM; C[2]=B;  C[3]=N0}
+       RingBufLen   = 0;
+
+       a0=50;
+       power=4;
+
+
+{*************************************************************************}
+{*     Array to hold Class to Class Survival to avoid recomputing it     *}
+{*************************************************************************}
+
+VAR Surv:ARRAY[1..NoOfStaVar] OF DOUBLE;

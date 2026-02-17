@@ -1,0 +1,16 @@
+# logmap.yaml - Logistic map x(n+1) = r*x*(1-x)
+# Uses Euler integrator with dt=1
+# C[1]=r
+results: logmap_out.mx
+params: ""
+dt: 1.0
+start_time: 0.0
+output_interval: 1.0
+halt_time: 200.0
+coefficients:
+  - 3.5
+initial_state:
+  - 0.4
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 1.0

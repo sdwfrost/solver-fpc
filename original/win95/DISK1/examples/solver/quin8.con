@@ -1,0 +1,9 @@
+CONST  NoofStaVar   = 4;
+       NoofHisVar   = 3;
+       NoofOptVar   = 5;
+       NoofPltVar   = 4;
+       NoofCoeffs   = 6;
+       RingBufLen   = 0;
+       NoofSwitches = 15;
+
+       MaxCohort    = 1;

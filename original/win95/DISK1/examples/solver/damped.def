@@ -1,0 +1,97 @@
+Const Eta=0.25;
+      Ib =1.0;
+      Tau = 5.0;
+      Del = 1.0;
+      Phi = 0.25;
+      Bo = 0.1;
+      tnot:DOUBLE =0.25;
+      Rho = 20;
+      Fo = 0.5;
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+{History[1] is equal to dnot from nots ie delta(-t) = delta0}
+
+BEGIN History[1]:=Eta/ ((Ib*Fo)/(1+Fo) );
+      History[2]:=0.0;
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+
+VAR dnot:DOUBLE;
+
+BEGIN dnot:=(eta/Ib) * ((1+Fo)/Fo);
+      Initial_State[1]:=0;
+      Initial_State[2]:=0;
+      Initial_State[3]:=Exp( -dnot*Tau );
+      Initial_State[4]:=Fo;
+END;
+
+
+
+PROCEDURE Get_Gradient(VAR CurGrad:SVEC; CurState:SVEC;
+                                              Coeffs:CVEC; t:DOUBLE );
+FUNCTION I(F:Double) :Double;
+BEGIN I:=(Ib*F) / (1+F);
+END;
+
+FUNCTION Delta(I:DOUBLE):DOUBLE;
+BEGIN Delta:=Eta/I;
+END;
+
+FUNCTION M(t:DOUBLE):DOUBLE;
+BEGIN M:=PastValue(2,t-tau)*CurState[3];
+END;
+
+FUNCTION B(t:DOUBLE):DOUBLE;
+BEGIN IF (t>=0) AND ( t<tnot )
+      THEN B:=Bo/tnot
+      ELSE B:=0;
+END;
+
+FUNCTION R(t:DOUBLE):DOUBLE;
+BEGIN R:=(Rho*CurState[1])+ B(t);
+END;
+
+BEGIN {dA/dt} CurGrad[1]:=M(t)-Del*CurState[1];
+      {dJ/dt} CurGrad[2]:=R(t) - M(t) - ( Delta(I(CurState[4])) *CurState[2]);
+      {dP/dt} CurGrad[3]:=( PastValue(1, t-tau)-Delta(I(CurState[4]) ) )*CurState[3];
+      {dF/dt} CurGrad[4]:=Phi -(I(CurState[4])*CurState[2]);
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CurState:SVEC;
+                                               Coeff:CVEC; t:DOUBLE );
+FUNCTION B(t:DOUBLE):DOUBLE;
+BEGIN B:=0;
+      IF (t>=0) AND ( t<tnot ) THEN B:=Bo/tnot;
+END;
+
+FUNCTION R(t:DOUBLE):DOUBLE;
+BEGIN R:=(Rho*CurState[1])+ B(t);
+END;
+
+FUNCTION I(t:Double) :Double;
+BEGIN I:=(Ib*CurState[4]) / (1+CurState[4]);
+END;
+
+FUNCTION Delta(t:DOUBLE):DOUBLE;
+BEGIN Delta:=Eta/I(t);
+END;
+
+BEGIN WITH Memo
+       DO BEGIN Opt[1]:=CurState[1];
+                Opt[2]:=CurState[2];
+                Opt[3]:=CurState[3];
+                Opt[4]:=CurState[4];
+                His[1]:=Delta(t);
+                His[2]:=R(t);
+                Plt[1]:=CurState[1];
+                Plt[2]:=CurState[2];
+                Plt[3]:=CurState[3];
+                Plt[4]:=CurState[4];   
+    END;  
+      
+END;

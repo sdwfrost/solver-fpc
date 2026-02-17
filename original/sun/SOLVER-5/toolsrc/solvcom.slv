@@ -1,0 +1,838 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                                SOLVCOM.SLV                               *}
+{*                                                                          *}
+{*      Procedures and Functions common to all SUN X11 SOLVER variants      *}
+{*                                                                          *}
+{*       Author: WSC Gurney                        Revised: WSCG            *}
+{*                                                 Last Update: 17/11/95    *}
+{*                                                                          *}
+{*       Copyright 1991-1995:     STAMS                                     *}
+{*                                Strathclyde University                    *}
+{*                                GLASGOW G1 1XH, Scotland, UK              *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+
+CONST BannerFontName = 'BANNERFONT';
+
+      MaxColor = 7;
+      Color1 = 'White';               Color2 = 'Cyan';
+      Color3 = 'Magenta';             Color4 = 'Green';
+      Color5 = 'Red';                 Color6 = 'Yellow';
+
+      OpWinTop       = 100;           OpWinLeft      = 100;
+      OpWinWidth     = 800;           OpWinHeight    = 600;
+
+      FrmHeight      = 0.7;           FrmWidth    = 0.8;
+      FrmBotMarg     = 0.1;           FrmLeftMarg = 0.15;
+
+      Lm_Ch          = 2.0;           Col_Dsp_Ch  = 27.0;
+      Lo_Q_Ht_Ch     = 5.0;           Rpt_Dsp_Ch  = 0.8;
+      Cnt_Dsp_Ch     = 3.7;           Line_Ht_Ch  = 1.5;
+
+      Coeff_St_Ln    = 12;
+
+      IntrMsg = 'Hit any key to interrupt at next output';
+      QuitMsg = 'Press "q" to quit SOLVER';
+
+
+
+TYPE WinSetRec = RECORD Mfill,Mtxt,Mbdr,Dfill : ColorID;
+                        CntMs,BxMs,EoE,NulSt  : BOOLEAN;
+                 END;
+     PalArray  = ARRAY[0..MaxColor] OF ColorID;
+
+
+VAR RptStr,AlarmStr,CntMsg                                  :STRING;
+    NrmChrHt,BnrChrHt,NrmChrWd,ColDspX,WinCenX              :INTEGER;
+    LmX,CntX,RptX,CntY,LqY,RptY,IntrY,LineHt                :INTEGER;
+    BannerFont                                              :PTR;
+    Palette                                                 :PalArray;
+    RingBufferAllocated                                     :BOOLEAN;
+
+
+
+
+
+
+PROCEDURE SET_NULL_STATE( VAR S:SVEC );
+VAR i:INTEGER;
+BEGIN FOR i:=1 TO NoofStaVar DO S[i]:=NoEntry END;
+
+
+
+
+PROCEDURE InitSolver;
+
+VAR Cdm:DispType; Cn:INTEGER;
+
+BEGIN CntMsg:= 'Continue integrating ';
+      StartDisplay; CurWinName:='SOLVER Rev '+Version;
+      LoadFont(BannerFontName,BannerFont);
+      OpenWindow(OpWin,OpWinLeft,OpWinTop,OpWinWidth,OpWinHeight);
+
+      Palette[0]:=OpWin.Bgd;
+      IF MonoDisplay
+      THEN FOR Cn:=1 TO MaxColor DO Palette[Cn]:=OpWin.Fgd
+      ELSE 
+      BEGIN Palette[1]:=GetColorID(Color1);   Palette[2]:=GetColorID(Color2);
+            Palette[3]:=GetColorID(Color3);   Palette[4]:=GetColorID(Color4);
+            Palette[5]:=GetColorID(Color5);   Palette[6]:=GetColorID(Color6);
+            Palette[MaxColor]:=OpWin.Fgd;
+      END;
+  
+      OpWin.NullStart:=TRUE;        AlarmStr:='';           RptStr:='';
+      MfileName:='';                TfileName:='';          FileRow:=0;
+      RingBufferAllocated:=FALSE;   Time:=0.0;
+
+      NrmChrHt:=TextHeight('ABCDEFGHIJKLMNOPQRSTUVWXYZ',OpWin);
+      NrmChrWd:=TextWidth(' ',OpWin);              BnrChrHt:=0;
+      LmX:=Round(Lm_Ch*NrmChrWd);  RptX:=LmX;   CntX:=LmX;
+      ColDspX:=Round(Col_Dsp_Ch*NrmChrWd);
+      WinCenX:=OpWin.MaxWidth DIV 2;
+      LqY:=OpWin.MaxHeight - Round(Lo_Q_Ht_Ch*NrmChrHt);
+      RptY:=Round(Rpt_Dsp_Ch*NrmChrHt);
+      CntY:=Round(Cnt_Dsp_Ch*NrmChrHt);
+      LineHt:=Round(NrmChrHt*Line_Ht_Ch);
+      FOR Cdm:=TimePlot TO VectorPlot DO NoScales[Cdm]:=TRUE;
+      WITH CalParams DO BEGIN OpInt:=1; DispMode:=TimePlot; END;
+END;
+
+
+
+
+PROCEDURE Abort;             { declared FORWARD with (m:STRING) arg list}
+
+VAR Os,NS:STRING; Ks:KeyStr; Ly:INTEGER;
+
+BEGIN RealToString(Time,6,NS);
+      Os:='ABORTED: '+m;   WHILE Length(Os)<74 DO Os:=Os+' ';
+      OpWin.CenterMessages:=FALSE;
+      DisplayMessage(OpWin,Os,RptX,IntrY);
+      OpWin.CenterMessages:=TRUE;
+      Ly := IntrY - 2*NrmChrHt;
+      EraseMessage(OpWin,IntrMsg,WinCenX,Ly);
+      DisplayMessage(OpWin,QuitMsg,WinCenX,Ly);
+      WriteLn; WriteLn;  WriteLn;
+      WriteLn(' SOLVER : aborted at t= ',NS,' : ',m);
+      IF mopen
+         THEN BEGIN CloseMX(mxf);
+                    IntegerToString(FileRow,Os);
+                    Write('         ',Os,' rows --> ',MfileName);
+              END;
+      WriteLn; WriteLn;
+      REPEAT ReadKey(OpWin,Ks) UNTIL (Ks='Q') OR (Ks='q');
+      halt;
+END;
+
+
+
+
+PROCEDURE SaveState( VAR W:WinRec; VAR B:WinSetRec );
+
+BEGIN B.Mfill:=W.MsgFillColor; B.Mtxt:=W.MsgTxtColor;
+      B.Mbdr:=W.MsgBdrColor;   B.Dfill:=W.DataFillColor;
+      B.CntMs:=W.CenterMessages; B.BxMs:=W.BoxMessages;
+      B.EoE:=W.EraseOnExit; B.NulSt:=W.NullStart;
+      DisableClipping(W);
+END;
+
+
+
+PROCEDURE RestoreState( VAR W:WinRec; VAR B:WinSetRec );
+
+BEGIN W.MsgFillColor:=B.Mfill;      W.MsgTxtColor:=B.Mtxt;
+      W.MsgBdrColor:=B.Mbdr;        W.DataFillColor:=B.Dfill;
+      W.CenterMessages:=B.CntMs;    W.BoxMessages:=B.BxMs;
+      W.EraseOnExit:=B.EoE;         W.NullStart:=B.NulSt;
+      RestoreClipping(W);
+END;
+
+
+
+PROCEDURE GetNewStopTime( VAR tmx:DOUBLE; tmn,ti:DOUBLE; op:INTEGER );
+
+VAR OK,OldNullStart:BOOLEAN;
+
+BEGIN OldNullStart:=OpWin.NullStart; OpWin.NullStart:=TRUE;
+      REPEAT GetReal( OpWin,tmx,6,'Next halt at t = ',RptX,RptY );
+             OK:=( tmx>tmn+op*ti );  IF NOT OK THEN Beep;
+      UNTIL OK;
+      tmx:=tmx-0.5*ti;  OpWin.NullStart:=OldNullStart;
+END;
+
+
+
+FUNCTION CheckOverWrite(X,Y:INTEGER):BOOLEAN;
+
+VAR Wm:STRING;  Ok:BOOLEAN; B:WinSetRec;
+
+BEGIN SaveState(OpWin,B); OpWin.NullStart:=TRUE;
+      Wm:='WARNING: File exists! Overwrite it ';
+      Beep;
+      OpWin.CenterMessages:=FALSE; OpWin.BoxMessages:=TRUE; 
+      OpWin.EraseOnExit:=TRUE;
+      GetBoolean(OpWin,Ok,Wm,X,Y);
+      RestoreState(OpWin,B);
+      CheckOverWrite:=Ok;
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PROCEDURE OpenResultsFile( VAR mf:STRING; VAR mfo:BOOLEAN );
+
+VAR Em,Os:STRING;   ONS,nullresponse,okay:BOOLEAN;
+    HdrY,FileY:INTEGER;
+
+BEGIN Em:='FILENAME ERROR: file is NOT opened !';
+      ONS:=OpWin.NullStart;
+      HdrY:=OpWin.MaxHeight-ROUND(14.0*NrmChrHt);
+      FileY:=HdrY+ROUND(3.0*NrmChrHt);
+      OpWin.CenterMessages:=TRUE;
+      OpWin.BoxMessages:=TRUE;
+      DisplayMessage(OpWin,'OUTPUT FILENAMES',WinCenX,HdrY);
+      REPEAT REPEAT OpWin.CenterMessages:=FALSE;
+                    OpWin.BoxMessages:=FALSE;
+                    OpWin.EraseOnExit:=FALSE;
+
+                    GetString(OpWin, mf,70,'Results --> ',LmX,FileY);
+                    OpWin.BoxMessages:=TRUE;
+                    EraseMessage(OpWin,Em,RptX,LqY);
+                    OpWin.BoxMessages:=FALSE;
+
+                    nullresponse:=(Length(mf)=0);
+                    IF (index(mf,'.mx') = 0) AND NOT nullresponse
+                       THEN mf := mf+'.mx';
+                    Os:='Results --> '+mf;
+                    DisplayMessage(OpWin,Os,LmX,FileY);
+                    IF FileExists(mf)
+                       THEN BEGIN CloseMX(mxf);
+                                  okay:=CheckOverWrite(RptX,LqY)
+                            END
+                       ELSE okay:=TRUE;
+                    OpWin.NullStart:=FALSE;
+             UNTIL okay;
+
+             IF nullresponse
+             THEN BEGIN mfo:=FALSE;
+                        DisplayMessage(OpWin,'Results --> nowhere ',LmX,FileY);
+                  END
+             ELSE BEGIN NewMX(mxf, mf, NoofOptVar+1);
+                        mfo:=(MxResult=0);
+                        IF mfo THEN BEGIN Os:='Results --> '+mf;
+                                          DisplayMessage(OpWin,Os,LmX,FileY);
+                                     END
+                               ELSE BEGIN Beep;
+                                          OpWin.BoxMessages:=TRUE;
+                                          DisplayMessage(OpWin,Em,RptX ,LqY)
+                                    END;
+                  END;
+      UNTIL mfo OR nullresponse;
+      OpWin.NullStart:=ONS;
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PROCEDURE OpenParamFile( VAR tf:STRING; VAR tfo:BOOLEAN );
+
+VAR Em,Os,NIM:STRING;  ONS,Okay,NullResponse:BOOLEAN;  FileY:INTEGER;
+
+BEGIN Em :='FILENAME ERROR: file is NOT opened !';
+      NIM:='SORRY - not implemented !';
+      ONS:=OpWin.NullStart;
+      OpWin.NullStart:=FALSE;
+      FileY:=OpWin.MaxHeight-ROUND(9.0*NrmChrHt);
+      REPEAT REPEAT OpWin.CenterMessages:=FALSE;
+                    OpWin.BoxMessages:=FALSE;
+                    OpWin.EraseOnExit:=FALSE;
+
+                    GetString(OpWin, tf,70,'Params ---> ',LmX,FileY);
+                    OpWin.BoxMessages:=TRUE;
+                    EraseMessage(OpWin,Em,RptX,LqY);
+                    OpWin.BoxMessages:=FALSE;
+
+                    NullResponse:=(Length(tf)=0);
+                    Os:='Params ---> '+tf;
+                    DisplayMessage(OpWin,Os,LmX,FileY);
+                    IF tf='stdout'
+                    THEN Okay:=TRUE
+                    ELSE IF FileExists(tf)
+                         THEN Okay:=CheckOverWrite(RptX,LqY)
+                         ELSE Okay:=TRUE;
+             UNTIL Okay;
+
+             IF NullResponse
+             THEN BEGIN tfo:=FALSE;
+                        DisplayMessage(OpWin,'Params ---> nowhere',LmX,FileY);
+                  END
+             ELSE BEGIN IF tf='stdout'
+                        THEN BEGIN tfo:=FALSE; OpWin.BoxMessages:=TRUE;
+                                   DisplayMessage(OpWin,NIM,RptX,LqY);
+                             END
+                        ELSE BEGIN 
+#ifndef __alpha
+                                   IOErrorChecksOFF;
+                                   rewrite(txf,tf);
+                                   tfo:=(LastIOErrorCode=IO_NoError);
+                                   IOErrorChecksON;
+#else
+                                   rewrite(txf,tf);
+                                   tfo:=NOT(STATUS(txf) > 0);
+#endif
+                              END;
+                        IF tfo THEN BEGIN Os:='Params ---> '+tf;
+                                          DisplayMessage(OpWin,Os,LmX,FileY);
+                                     END
+                               ELSE BEGIN Beep;
+                                          OpWin.BoxMessages:=TRUE;
+                                          DisplayMessage(OpWin,Em,RptX,LqY);
+                                    END;
+                  END;
+      UNTIL tfo OR NullResponse;
+      OpWin.NullStart:=ONS;
+END;
+
+
+
+
+
+
+
+
+PROCEDURE GETCOEFFS( VAR ca:CVEC );
+
+VAR LineY,Cn,ColX:INTEGER; PS,Pad:STRING; B:WinSetRec; NrmBgd:ColorID;
+
+BEGIN Pad:=''; WHILE Length(Pad)<73 DO Pad:=Pad+' ';
+      SaveState(OpWin,B);
+      WITH OpWin
+      DO BEGIN NrmBgd:=Bgd;                MsgFillColor:=NrmBgd;
+               EraseOnExit:=FALSE;         BoxMessages:=TRUE;
+               CenterMessages:=TRUE;
+               LineY:=Coeff_St_Ln*NrmChrHt;
+               PS:='COEFFICIENTS';
+               DisplayMessage(OpWin,PS,WinCenX,LineY);
+               LineY:=LineY+ROUND(2.0*NrmChrHt);
+               BoxMessages:=FALSE;         CenterMessages:=FALSE;
+               FOR Cn:=1 TO NoofCoeffs
+               DO BEGIN IF ((Cn-1) MOD 3)=0
+                        THEN IF Cn<15
+                             THEN LineY:=LineY+LineHt
+                             ELSE EraseMessage(OpWin,Pad,LmX,LineY);
+                        ColX:=LmX+ColDspX*( (Cn-1) MOD 3 );
+                        IntegerToString(Cn,PS);
+                        PS:='C['+PS;
+                        IF Cn<10 THEN PS:=PS+']  = '
+                                 ELSE PS:=PS+'] = ';
+                        GetReal(OpWin,ca[Cn],6,PS,ColX,LineY);
+                  END;
+         END;
+      RestoreState(OpWin,B);
+END;
+
+
+
+
+
+PROCEDURE FILEOUT( VAR t:DOUBLE; VAR m:MPAD; VAR rw:LONGINT );
+
+VAR ovn:INTEGER;  diag:STRING;
+
+BEGIN diag:='Unsuccessful attempt to write to O/P file !';
+      WriteElement( mxf, rw, 1, t );
+      IF ( MxResult<>0 ) THEN Abort(diag);
+      FOR ovn:=1 TO NoofOptVar
+      DO BEGIN WriteElement( mxf, rw, ovn+1, m.opt[ovn] );
+               IF ( MxResult<>0 ) THEN Abort(diag);
+         END;
+      rw:=rw+1;
+END;
+
+
+
+FUNCTION FiniteSeg(X1,Y1,X2,Y2:INTEGER):BOOLEAN;
+
+BEGIN FiniteSeg:= ( (X1<>X2) OR (Y1<>Y2) );
+END;
+
+
+
+
+
+
+
+
+
+
+
+PROCEDURE DISPLAY_INITIAL_STATE( VAR IS:SVEC; T:SVEC );
+
+VAR LineY,cn,ocn,CLines,ColX:INTEGER;
+    PS,Pad:STRING;  B:WinSetRec; NrmBgd:ColorID;
+
+BEGIN Pad:=''; WHILE Length(Pad)<73 DO Pad:=Pad+' ';
+      SaveState(OpWin,B);
+      WITH OpWin
+      DO BEGIN NrmBgd:=Bgd;                  MsgFillColor:=NrmBgd;
+               EraseOnExit:=FALSE;
+               CLines:=1+((NoofCoeffs-1) DIV 3);
+               IF CLines>5 THEN CLines:=5;
+               LineY:=ROUND( NrmChrHt*(Coeff_St_Ln+2.0+Line_Ht_Ch*CLines));
+               LineY:=LineY+ROUND( 3.5*NrmChrHt );
+               ocn:=0;
+               FOR cn:=1 TO NoofStaVar
+               DO IF T[cn]=NoEntry
+     	          THEN BEGIN ocn:=ocn+1;
+		             IF ocn=1
+                             THEN BEGIN CenterMessages:=TRUE;
+                                        BoxMessages:=TRUE;
+                                        PS:='INITIAL STATE';
+                                        DisplayMessage(OpWin,PS,WinCenX,LineY);
+                                        LineY:=LineY+Round(2.0*NrmChrHt);
+                                        BoxMessages:=FALSE;
+                                        CenterMessages:=FALSE;
+                                  END;
+                             IF ((ocn-1) MOD 3)=0
+                             THEN IF ocn<15
+                                  THEN LineY:=LineY+LineHt
+                                  ELSE EraseMessage(OpWin,Pad,LmX,LineY);
+	                     ColX:=LmX+ColDspX*( (ocn-1) MOD 3 );
+                             IntegerToString(cn,PS);
+                             PS:='S['+PS;
+                             IF cn<10
+                                THEN PS:=PS+']  = '
+                                ELSE PS:=PS+'] = ';
+                             GetReal(OpWin,IS[cn],6,PS,ColX,LineY);
+	         END
+	         ELSE IS[cn]:=T[cn];
+         END;
+      RestoreState(OpWin,B);
+END;
+
+
+
+PROCEDURE WriteTime(t:DOUBLE; VAR P:PlotInfo; VAR C:CREC );
+
+VAR Xpos,Ypos:INTEGER;        OS1,OS2:STRING;
+
+BEGIN DisableClipping(OpWin);
+      RealToString(t,6,OS1);  RealToString(C.LstTimeLabel,6,OS2);
+      Xpos:= (P.Frame.Left+P.Frame.Right) DIV 2;
+      Xpos:=Xpos+11*TextWidth(' ',OpWin);
+      Ypos:=(P.Frame.Top - (TextHeight('AAA',OpWin) DIV 2) - 2 );
+      SetColor(OpWin,Palette[0]);        OutTextXY(OpWin,Xpos,Ypos,OS2);
+      SetColor(OpWin,Palette[MaxColor]); OutTextXY(OpWin,Xpos,Ypos,OS1);
+      C.LstTimeLabel:=t;
+      RestoreClipping(OpWin);
+END;
+
+
+
+
+
+
+PROCEDURE PLOTOUT( VAR C:CREC; VAR t:DOUBLE; VAR Mo:MPAD; S:SVEC;
+                                             VAR Lp:PntVec; PltInf:PlotInfo );
+
+VAR Pl:PointList; Dl:DataList;  P:VOLATILE PntVec;
+    D:VOLATILE DtaVec; i,PenDisp:INTEGER;
+    TmpPtr : PTR;
+
+BEGIN IF C.DispMode=VectorPlot
+          THEN BEGIN TmpPtr := addr(P.S); Pl.ListPtr:=TmpPtr;
+                     TmpPtr := addr(D.S); Dl.ListPtr:=TmpPtr;
+               END
+          ELSE BEGIN TmpPtr := addr(P.M); Pl.ListPtr:=TmpPtr;
+                     TmpPtr := addr(D.M); Dl.ListPtr:=TmpPtr;
+               END;
+       CASE C.DispMode OF
+	  TimePlot   : BEGIN Dl.NoOfValues:=NoofPltVar;
+			     FOR i:=1 TO NoofPltVar
+			       DO BEGIN D.M[i].X:=t; D.M[i].Y:=Mo.plt[i] END;
+		       END;
+	  PhasePlot  : BEGIN Dl.NoOfValues:=NoofPltVar DIV 2;
+			     IF Dl.NoOfValues=0
+			     THEN Abort('Phase plot with one component !')
+			     ELSE FOR i:=1 TO Dl.NoOfValues
+			            DO BEGIN D.M[i].X:=Mo.plt[2*i-1];
+					     D.M[i].Y:=Mo.plt[2*i];
+				       END;
+		       END;
+	  VectorPlot : BEGIN Dl.NoOfValues:=C.VmImx-C.VmImn+1;
+			     FOR i:=1 TO Dl.NoOfValues
+			     DO BEGIN D.S[i].X:=C.VmImn+i-1;
+				      D.S[i].Y:=S[C.VmImn+i-1];
+				END;
+		       END;
+       END;
+       Pl.NoOfPoints:=Dl.NoOfValues;
+       ListMap(Dl,Pl,PltInf);
+       IF C.DispMode=VectorPlot
+       THEN
+       BEGIN WriteTime(t,PltInf,C);
+	     IF C.EraseLastDist
+             THEN BEGIN SetColor(OpWin,Palette[0]);
+			FOR i:=2 TO Pl.NoOfPoints
+                        DO Line(OpWin,Lp.S[i-1].across,Lp.S[i-1].down,
+						Lp.S[i].across,Lp.S[i].down);
+		  END;
+	     SetColor(OpWin,Palette[MaxColor-1]);
+             FOR i:=2 TO Pl.NoOfPoints
+             DO Line(OpWin,P.S[i-1].across,P.S[i-1].down,
+                                                 P.S[i].across,P.S[i].down);
+       END
+       ELSE
+       BEGIN FOR i:=1 TO Pl.NoOfPoints DO
+             BEGIN IF MaxColor>1 THEN PenDisp:=i MOD (MaxColor-1)
+                                 ELSE PenDisp:=0;
+         	   SetColor(OpWin,Palette[MaxColor-PenDisp]);
+                   IF FiniteSeg(Lp.M[i].across,Lp.M[i].down,
+                                              P.M[i].across,P.M[i].down)
+ 	           THEN Line(OpWin,Lp.M[i].across,Lp.M[i].down,
+                                              P.M[i].across,P.M[i].down);
+	     END;
+       END;
+       Lp:=P;
+       SetColor(OpWin,MaxColor);
+END;
+
+
+PROCEDURE REPORT( t:DOUBLE; r:LONGINT; mfn:STRING );
+
+VAR Os,Ns,Ts:STRING; 
+
+BEGIN DisableClipping(OpWin);
+      IntegerToString(r,Ns);      RealToString(t,6,Ts);
+      Os:='CALC. HALTED at t = '+Ts;
+      IF topen THEN WRITELN(txf,' to t = ',Ts);
+      IF mopen
+      THEN BEGIN Os:=Os+':  '+Ns+' rows in '+mfn+'.';
+                 IF topen 
+                  THEN WRITELN(txf,'      ',Ns,' rows stored in ',mfn,'.');
+           END;
+       IF topen THEN WRITELN(txf);
+       WHILE Length(Os)<83 DO Os:=Os+' ';
+       WHILE Length(Os)>83 DO Delete(Os,Length(Os),1);
+       OpWin.CenterMessages:=TRUE;
+       EraseMessage(OpWin,IntrMsg,WinCenX,IntrY);
+       OpWin.CenterMessages:=FALSE;
+       DisplayMessage(OpWin,Os,RptX,RptY);
+       RptStr:=Os;
+END;
+
+
+PROCEDURE CHANGEMXFILE( VAR Mfn:STRING; VAR frw:LONGINT; VAR Mop:BOOLEAN );
+
+VAR em,OldMfn,NewMfn,Res,Pad:STRING;  B:WinSetRec; OvrWrt:BOOLEAN; 
+
+BEGIN SaveState(OpWin,B);
+      em:='FILENAME ERROR: file not opened !';
+      Pad:='Results -->';  WHILE Length(Pad)<82 DO Pad:=Pad+'A';
+      WITH OpWin DO BEGIN CenterMessages:=FALSE; BoxMessages:=TRUE;
+                          EraseOnExit:=FALSE;
+                    END;
+      OldMfn:=Mfn;  NewMfn:=Mfn;
+      REPEAT GetString( OpWin,NewMfn,70,'Results --> ',RptX,RptY );
+	     IF (Length(NewMfn)=0) OR (NewMfn<>OldMfn)
+	     THEN BEGIN IF Mop THEN CloseMX(mxf);
+                        Mop:=FALSE; frw:=1;
+			IF (index(NewMfn,'.mx')=0) AND (Length(NewMfn)>0)
+			    THEN NewMfn:=NewMfn+'.mx';
+                        Res:='Results --> '+NewMfn;
+			WHILE Length(Res)<69 DO Res:=Res+' ';
+			DisplayMessage(OpWin,Res,RptX,RptY);
+			IF Length(NewMfn)=0
+                           THEN OvrWrt:=FALSE
+			   ELSE IF NOT FileExists(NewMfn)
+				   THEN OvrWrt:=TRUE
+				   ELSE OvrWrt:=CheckOverWrite(CntX,CntY);
+			IF OvrWrt
+			THEN BEGIN NewMX(mxf,NewMfn,NoofOptVar+1);
+				   Mop:=(MxResult=0);
+				   IF NOT Mop
+				   THEN
+                                   BEGIN DisplayMessage(OpWin,em,CntX,CntY);
+					 Beep;
+                                   END;
+			     END;
+		  END;
+      UNTIL Mop OR (Length(NewMfn)=0);
+      EraseMessage(OpWin,Pad,RptX,RptY);  EraseMessage(OpWin,em,CntX,CntY);
+      RestoreState(OpWin,B); Mfn:=NewMfn;
+END;
+
+
+
+PROCEDURE GetPlotType( VAR C:CREC );
+
+VAR OS,pmt:STRING;   B:WinSetRec;  Ch:CHAR;
+
+BEGIN SaveState(OpWin,B);
+      WITH OpWin
+      DO BEGIN pmt:='Erase each distribution plot before drawing next one ';
+               NullStart:=FALSE; CenterMessages:=FALSE; EraseOnExit:=TRUE;
+               CASE C.DispMode OF TimePlot  : Ch:='T';
+		   	          PhasePlot : Ch:='P';
+			          VectorPlot: Ch:='V';
+               END;
+               OS:='DISPLAY MODE: T)imeplot, P)haseplot, V)ectorplot ';
+               GoodChar:=['T','t','P','p','V','v'];
+               GetChar(OpWin,Ch,OS,RptX,RptY);
+               CASE Ch OF 'T','t':BEGIN C.DispMode:=TimePlot;  END;
+		          'P','p':BEGIN C.DispMode:=PhasePlot; END;
+     		          'V','v':BEGIN C.DispMode:=VectorPlot;END;
+               END;
+               IF NoScales[C.DispMode] THEN NullStart:=TRUE;
+               IF C.DispMode=VectorPlot
+	         THEN GetBoolean(OpWin,C.EraseLastDist,pmt,RptX,RptY);
+         END;
+      RestoreState(OpWin,B);
+END;
+
+
+
+
+
+
+
+PROCEDURE GetOrdinateScale( VAR P:PlotInfo; VAR C:CREC; X1,X2,RY,dY:INTEGER );
+
+VAR OS:STRING;   Cm:DispType;     SaveWkSp:INTEGER;
+
+BEGIN WITH OpWin
+      DO BEGIN OS:='PLOT ORDINATE RANGE :';
+               Cm:=C.DispMode;  SaveWkSp:=MsgWorkSpace;
+               IF NoScales[Cm] THEN NullStart:=TRUE;
+               MsgWorkSpace:=61;  BoxMessages:=TRUE;
+               DisplayMessage(OpWin,OS,RptX,RY);
+               MsgWorkSpace:=SaveWkSp; BoxMessages:=FALSE;
+               REPEAT GetReal(OpWin,C.Ymn[Cm],6,'min = ',X1,RY+dY);
+	              GetReal(OpWin,C.Ymx[Cm],6,'max = ',X2,RY+dY);
+	              IF C.Ymx[Cm]<=C.Ymn[Cm] THEN Beep;
+	              NullStart:=FALSE;
+               UNTIL C.Ymn[Cm]<C.Ymx[Cm];
+               P.DataMinY:=C.Ymn[Cm]; P.DataMaxY:=C.Ymx[Cm];
+         END;
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PROCEDURE GetAxisSpecs(VAR P:PlotInfo;  VAR C:CREC );
+
+VAR OS:STRING; OK:BOOLEAN; Cm:DispType;  B:WinSetRec;
+    X1,X2,dY,RdY,SvWkSp:INTEGER;
+
+BEGIN SaveState(OpWin,B);        Cm:=C.DispMode;  
+      dY:=ROUND(0.65*NrmChrHt);  RdY:=RptY+dY;
+      DisableClipping(OpWin);    
+      X1:=ROUND(0.35*OpWin.MaxWidth);  
+      X2:=ROUND(0.7*OpWin.MaxWidth);
+      WITH OpWin 
+        DO BEGIN BoxMessages:=TRUE;  CenterMessages:=FALSE; 
+                 EraseOnExit:=FALSE; SvWkSp:=MsgWorkSpace;
+           END;
+      WITH OpWin
+      DO CASE Cm OF
+        TimePlot:  BEGIN GetOrdinateScale(P,C,X1,X2,RptY,dY);
+			 P.DataMinX:=C.tmin; P.DataMaxX:=C.tmax;
+		   END;
+	PhasePlot: BEGIN IF NoScales[Cm] THEN NullStart:=TRUE;
+		         OS:='PLOT ABSCISSA RANGE :';
+                         MsgWorkSpace:=61;
+                         DisplayMessage(OpWin,OS,RptX,RptY);
+                         BoxMessages:=FALSE; MsgWorkSpace:=SvWkSp;
+                         REPEAT GetReal(OpWin,C.Xmn[Cm],6,'min = ',X1,RdY);
+ 	                        GetReal(OpWin,C.Xmx[Cm],6,'max = ',X2,RdY);
+  	                        IF C.Xmx[Cm]<=C.Xmn[Cm] THEN Beep;
+         	                NullStart:=FALSE;
+                         UNTIL C.Xmn[Cm]<C.Xmx[Cm];
+			 P.DataMinX:=C.Xmn[Cm]; P.DataMaxX:=C.Xmx[Cm];
+                         GetOrdinateScale(P,C,X1,X2,CntY,dY);
+		   END;
+	VectorPlot:BEGIN IF NoScales[Cm] THEN NullStart:=TRUE;
+			 OS:='VECTOR INDEX RANGE  :';
+                         MsgWorkSpace:=61;
+                         DisplayMessage(OpWin,OS,RptX,RptY);
+                         BoxMessages:=FALSE; MsgWorkSpace:=SvWkSp;
+                         REPEAT GetInteger(OpWin,C.VmImn,6,'min = ',X1,RdY);
+				OK:=(C.VmImn>0) AND (C.VmImn<NoofStaVar);
+				IF NOT OK THEN Beep;  NullStart:=FALSE;
+			 UNTIL OK;
+			 IF NoScales[Cm] THEN NullStart:=TRUE;
+ 	                 REPEAT GetInteger(OpWin,C.VmImx,6,'max = ',X2,RdY);
+  	                        OK:=(C.VmImx>=C.VmImn)AND(C.VmImx<=NoofStaVar);
+				IF NOT OK THEN Beep; NullStart:=FALSE;
+                         UNTIL OK;
+			 IF C.VmImn>C.VmImx THEN P.DataMinX:=C.VmImn
+				            ELSE P.DataMinX:=C.VmImn-1;
+			 P.DataMaxX:=C.VmImx ;
+			 GetOrdinateScale(P,C,X1,X2,CntY,dY);
+		   END;
+      END;
+      RestoreState(OpWin,B);
+      NoScales[Cm]:=FALSE;
+END;
+
+
+
+
+
+
+
+
+
+
+
+PROCEDURE MakeFrame( VAR P:PlotInfo; VAR C:CREC );
+
+VAR Mt:STRING;
+
+BEGIN GetPlotType(C);
+      GetAxisSpecs(P,C);
+      Clear(OpWin);
+      DefineFrame( FrmHeight,FrmWidth,FrmBotMarg,FrmLeftMarg,OpWin,P);
+      SetScales(P.DataMinX,P.DataMaxX,P.DataMinY,P.DataMaxY,P);
+      IntrY:=P.Frame.Top-ROUND(5.0*NrmChrHt);
+      CASE C.DispMode OF
+	TimePlot:  BEGIN SetMainTitle( 'CALCULATION RESULTS' , P );
+                         SetXLegend('time', P );
+                         SetYLegend('Output',P );
+		   END;
+	PhasePlot: BEGIN Mt:='PHASE PLOT';
+			 SetMainTitle( Mt,P);
+			 SetXLegend('Odd Components',P);
+			 SetYLegend('Even Components',P);
+		   END;
+	VectorPlot:BEGIN SetMainTitle('STATE VECTOR AT TIME --->     ',P);
+                         P.DoubleSizeTitle:=FALSE;
+			 SetXLegend('State Vector Index',P);
+			 SetYLegend('Value',P);
+		   END;
+      END;
+      CurDispMode:=C.DispMode;      {Set Global Mode Flag for User Info}
+      SetColor(OpWin,Palette[MaxColor]);
+      DrawFrame(P);
+      OpWin.CenterMessages:=TRUE;
+      DisplayMessage(OpWin,IntrMsg,WinCenX,IntrY);
+      SetForDrawing(P);
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{*** First Plot to Initialize all data structures for the next plot.    ***}
+
+
+
+PROCEDURE FstPlt(C:CREC; VAR P:VOLATILE PntVec; Mo:MPAD; S:SVEC; t:DOUBLE; Pi:PlotInfo);
+
+VAR i:INTEGER;  D:VOLATILE DtaVec; Pl:PointList; Dl:DataList;
+    TmpPtr : PTR;
+
+BEGIN IF C.DispMode=VectorPlot
+          THEN BEGIN TmpPtr := addr(P.S); Pl.ListPtr:=TmpPtr;
+                     TmpPtr := addr(D.S); Dl.ListPtr:=TmpPtr;
+               END
+          ELSE BEGIN TmpPtr := addr(P.M); Pl.ListPtr:=TmpPtr;
+                     TmpPtr := addr(D.M); Dl.ListPtr:=TmpPtr;
+               END;
+       CASE C.DispMode OF
+	  TimePlot   : BEGIN Dl.NoOfValues:=NoofPltVar;
+			     FOR i:=1 TO NoofPltVar
+			       DO BEGIN D.M[i].X:=t; D.M[i].Y:=Mo.plt[i] END;
+		       END;
+	  PhasePlot  : BEGIN Dl.NoOfValues:=NoofPltVar DIV 2;
+			     IF Dl.NoOfValues=0
+			     THEN Abort('Phase plot with one component !')
+			     ELSE FOR i:=1 TO Dl.NoOfValues
+			            DO BEGIN D.M[i].X:=Mo.plt[2*i-1];
+					     D.M[i].Y:=Mo.plt[2*i];
+				       END;
+		       END;
+	  VectorPlot : BEGIN Dl.NoOfValues:=C.VmImx-C.VmImn+1;
+			     FOR i:=1 TO Dl.NoOfValues
+			     DO BEGIN D.S[i].X:=C.VmImn+i-1;
+				      D.S[i].Y:=S[C.VmImn+i-1];
+				END;
+		       END;
+       END;
+       Pl.NoOfPoints:=Dl.NoOfValues;
+       ListMap(Dl,Pl,Pi);
+       IF C.DispMode=VectorPlot
+       THEN
+       BEGIN SetColor(OpWin,Palette[MaxColor-1]);
+	     FOR i:=2 TO Pl.NoOfPoints
+             DO Line(OpWin,P.S[i-1].across,P.S[i-1].down,
+                                                 P.S[i].across,P.S[i].down);
+       END;
+END;

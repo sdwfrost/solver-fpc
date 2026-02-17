@@ -1,0 +1,33 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                               SOLVINT.RK2                                 *}
+{*                                                                           *}
+{*****************************************************************************}
+{*                                                                           *}
+{*     Second order Runge-Kutta integration alogorithm for SOLVER Rev 4+     *}
+{*        Signals time inc size and position of current gradient             *}
+{*        evaluation within time inc. via global record CurIncInfo.          *}
+{*                                                                           *}
+{*      COPY to SOLVINT.SLV to for inclusion in next SOLVER compile          *}
+{*                                                                           *}
+{*****************************************************************************}
+
+
+CONST method = 'Runge Kutta 2';
+
+
+PROCEDURE GET_AVERAGE_GRAD( VAR G,S:SVEC; t,dt:DOUBLE; C:CVEC );
+
+VAR  HalfInc :DOUBLE;  G1,middle:SVEC;   i:INTEGER;
+
+BEGIN CurIncInfo.TimeStep:=dt;
+      HalfInc:=0.5000000000000000 * dt;
+
+      CurIncInfo.EvalPnt:=IncStart;
+      Get_Gradient( G1,S,C,t );
+      FOR i:=1 TO NoofStaVar DO middle[i]:=S[i]+G1[i]*HalfInc;
+
+      CurIncInfo.EvalPnt:=IncCenter;
+      Get_Gradient( G,middle,C,t+HalfInc );
+END;
+

@@ -1,0 +1,78 @@
+{************************************************************************}
+{*                                                                      *}
+{*                             PATCH.IDF                                *}
+{*                                                                      *}
+{*  ITERATOR constant file for model with exponential growth inside a   *}
+{*  patch, exponential decay outside and linear or non-linear dispersal *}
+{*                                                                      *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+CONST tiny=1e-10; 
+
+
+VAR MidPnt:INTEGER;  
+ 
+
+PROCEDURE Get_History( VAR History:HVEC; Coeff:CVEC; time:LONGINT );
+BEGIN History[1]:=0.0;
+END;
+
+FUNCTION phi(a:double):double;
+var nm:integer;
+begin nm:=trunc(tiny+1.0/a);
+      phi:=1.0/(nm+(nm+1)*(1.0-a*nm)); 
+end;
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Co:CVEC );
+var i:INTEGER; sum, AbsDisp,alpha,thld:DOUBLE;
+BEGIN MidPnt:=NoofStaVar DIV 2;  
+          for i:=1 to NoofStaVar do 
+             Initial_State[i]:=exp( -0.1*abs(i-MidPnt));
+END;
+
+
+PROCEDURE Get_Next( VAR NV:SVEC; CS:SVEC;  Co:CVEC; time:LONGINT );
+VAR i,j,np,MaxDisp:INTEGER;  Newp:ARRAY[1..NoofStaVar] of DOUBLE; 
+    phii,ai,Pj,gi:DOUBLE;
+BEGIN np:=ROUND(Co[1]);
+      for i:=1 to NoofStaVar do
+         begin if (abs(i-MidPnt) < np) then gi:=gam0
+                                     else gi:=xi0; 
+               NV[i]:=0.0; Newp[i]:=gi*CS[i];
+         end;
+      for i:=1 to NoofStaVar
+        do begin if Co[2]<0 then ai:=Co[3]
+                            else ai:=Co[3]/(Co[3]+Newp[i]); 
+                 phii:=phi(ai); MaxDisp:=ROUND(1/ai)+1;
+                 for j:= -MaxDisp to +MaxDisp
+                     do begin Pj:=phii*(1-ai*abs(j));
+                              if Pj<0.0 then Pj:=0.0;
+                               if (i+j>=1) and (i+j<=NoofStaVar)
+                               then NV[i+j]:=NV[i+j]+Pj*Newp[i];
+                        end
+           end;
+END;
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; Co:CVEC; t:LONGINT );
+VAR f:MxFilid; i:integer; TotPop,dumptime:double; fn:String;
+BEGIN dumptime:=Co[4]; fn:='dist.mx';
+      if t=dumptime
+      then begin NewMX(f,fn,2);
+                 for i:=1 to NoofStaVar
+                     do begin WriteElement(f,i,1,i);
+                              WriteElement(f,i,2,CS[i]);
+                        end;
+                 CloseMX(f);
+           end;
+
+      TotPop:=0.0;
+      for i:=1 to NoofStaVar do TotPop:=TotPop+CS[i];
+      WITH memo DO
+      BEGIN his[1]:=0.0;
+            plt[1]:=TotPop;
+            opt[1]:=TotPop;
+      END;
+END;

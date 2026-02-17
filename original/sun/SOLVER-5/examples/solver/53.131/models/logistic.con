@@ -1,0 +1,19 @@
+{************************************************************************}
+{**                                                                    **}
+{**                           LOGISTIC.CON                             **}
+{**                                                                    **}
+{**               Constant file for simple logistic model              **}
+{**                        dx/dt = rx(1-x/K)                           **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:23/12/92   **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;
+

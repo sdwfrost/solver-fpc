@@ -1,0 +1,30 @@
+{************************************************************************}
+{*                                                                      *}
+{*                             Logistic.map                             *}
+{*                                                                      *}
+{************************************************************************}
+
+
+{************************************************************************}
+{*                                                                      *}
+{*             Map definition file for logistic map                     *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST PointsPerScan = 500;
+      NoOfCoeffs    = 1;
+
+
+TYPE CfVec = ARRAY[1..NoOfCoeffs] OF DOUBLE;
+
+
+FUNCTION Next( Now:DOUBLE; C:CfVec ):DOUBLE;
+
+VAR Nxt:DOUBLE;
+
+BEGIN Nxt:=C[1]*Now*(1.0-Now);
+      Next:=ModOne(Nxt);
+END;
+

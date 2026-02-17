@@ -1,0 +1,35 @@
+{************************************************************************}
+{*                                                                      *}
+{*                              patch.icf                               *}
+{*                                                                      *}
+{*  ITERATOR constant file for model with exponential growth inside a   *}
+{*  patch, exponential decay outside and linear or non-linear dispersal *}
+{*                                                                      *}
+{*                                                                      *}
+{*  State Variables: S[i] <---- N[i]          i=1..100                  *}
+{*                                                                      *}
+{*  Parameters:  Co[1] <----  np   patch half width                     *}
+{*               Co[2] <----  if Co[2]<0 then constant diffusion rate   *}
+{*                            if Co[2]>0 then density dep. diff. rate   *}
+{*               Co[3] <----  alpha0                                    *}
+{*               Co[4] <----  if t=Co[4] then dist dumped to 'dist.mx'  *}
+{*                                                                      *}
+{*  Output (Screen): Plt[1] <--- Total Population                       *}
+{*         (File)  : Opt[1] <--- Total Population                       *}
+{*                                                                      *}
+{*  Constants: gam0 :  gamma0 (1.02) - growth rate in patch             *}
+{*             xi0  :  growth rate (<1) outside patch                   *}         
+{************************************************************************}
+
+
+CONST  
+       NoofStaVar   = 100;
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 4;
+       RingBufLen   = 0;
+
+ 
+       gam0=1.02;
+       xi0=0.5;

@@ -1,0 +1,218 @@
+{******************************************************************************}
+{*                                                                            *}
+{*                                 TurboP.def                                 *}
+{*                                                                            *}
+{******************************************************************************}
+{*                                                                            *}
+{*           Compatibility module for TurboPascal ----> Sun Pascal            *}
+{*                                                                            *}
+{*    Author: WSC GURNEY                               Last Update: 21/09/95  *}
+{*                                                                            *}
+{******************************************************************************}
+
+{******************************************************************************}
+{*                        DOUBLE INCLUSION CHECK                              *}
+{******************************************************************************}
+
+#ifndef TurboP_def                   { skip inclusion if defs already present  }
+     
+{******************************************************************************}
+{*      PLATFORM DEPENDANT DEFINES                                            *}
+{******************************************************************************}
+
+#ifdef __alpha
+#	define IMMEDIATE	[IMMEDIATE]
+#	define GLOBAL		[GLOBAL]
+#	define VOLATILE		[VOLATILE]
+#	define EXTERN		[EXTERNAL]
+#	define LITTLE_ENDIAN	1
+#else
+#	define IMMEDIATE
+#	define GLOBAL
+#	define VOLATILE
+#	define EXTERN
+#endif
+
+{******************************************************************************}
+{*      DEFINITIONS TO GIVE SOME DEGREE OF CASE INDEPENDENCE FOR KEY WORDS    *}
+{******************************************************************************}
+
+#define ABS abs
+#define Abs abs
+#define AND and
+#define ARRAY array
+#define BEGIN begin
+#define BOOLEAN boolean
+#define CASE case
+#define CHAR char
+#define CHR chr
+#define Chr chr
+#define CONST const
+#define Cos cos
+#define DIV div
+#define DO do
+#define DOUBLE double
+#define Double double
+#define DOWNTO downto
+#define ELSE else
+#define END end
+#define FILE file
+#define FOR for
+#define FORWARD forward
+#define EXTERNAL external
+#define FUNCTION function
+#define IF if
+#define IN in
+#define INTEGER integer
+
+#define Length length
+#define MOD mod
+#define NIL nil
+#define NOT not
+#define OF of
+#define OR or
+#define ORD ord
+#define Ord ord
+#define PACKED packed
+#define PROCEDURE procedure
+#define READ read
+#define Read read
+
+
+
+
+
+
+#define READLN readln
+#define ReadLn readln
+#define REAL real
+#define REPEAT repeat
+#define RECORD record
+#define ROUND round
+#define Round round
+#define SET set
+#define Sin sin
+#define String STRING
+#define THEN then
+#define TO to
+#define TRUNC trunc
+#define Trunc trunc
+#define TYPE type
+#define UNTIL until
+#define WHILE while
+#define WITH with
+#define WRITE write
+#define Write write
+#define WRITELN writeln
+#define WriteLn writeln
+#define VAR var
+
+
+
+
+
+
+
+{******************************************************************************}
+{*                          MaxLongInt Definition                             *}
+{******************************************************************************}
+
+CONST MaxLongInt=2147483647;
+
+
+#include "Version.h"
+
+
+
+
+
+
+
+
+
+{******************************************************************************}
+{*                              TYPE DEFINITIONS                              *}
+{******************************************************************************}
+
+TYPE STRING   = varying[250] of char;
+     CString  = array[1..250] of char; 
+     PTR      = univ_ptr;            {Shorten universal pointer type name      }
+     LONGINT  = integer32;
+#ifndef __alpha
+     LONG      = integer32;
+#else
+     LONG      = integer64;
+#endif
+
+#ifndef __alpha
+     IOErrorCode = ( IO_NoError,IO_EolnUndefined,IO_ReadOnOpenForWriting,
+		     IO_WriteOnOpenForReading,IO_BadDataEnumRead,
+		     IO_BadDataIntegerRead,IO_BadDataRealRead,
+		     IO_BadDataStringRead,IO_BadDataVaryingRead,IO_CloseFile,
+		     IO_CloseNullFile,IO_OpenNullFile,IO_CreateFile,
+		     IO_OpenFile,IO_RemoveFile,IO_ResetFile,IO_SeekFile,
+		     IO_WriteFile,IO_FileNameTooLong,IO_FileTableOverflow,
+		     IO_LineLimitExceeded,IO_OverflowIntegerRead,
+		     IO_InactiveFile,IO_ReadPastEof,IO_NonPositiveFormat);
+
+    io_handler = ^function( in Code : IOErrorCode; 
+                                     FilePtr : univ_ptr) : BOOLEAN;
+#endif
+
+
+
+
+
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                     STRING HANDLING ROUTINES                               *}
+{*                                                                            *}
+{******************************************************************************}
+{*                                                                            *}
+{* PROC Trim(S)              - remove all leading and trailing spaces from S  *}
+{* PROC Delete(S,p,c)        - delete c characters from S starting at char p  *}
+{* PROC Insert(I,S,p)        - insert I into S starting at position p         *}
+{* PROC IntVAL(S,I,Ep)       - convert string S to integer I. Success -> Ep=0 *}
+{*                             failure --> Ep=posn of char causing failure    *}
+{* PROC DblVAL(S,D,Ep)       - convert string S to integer D. Success -> Ep=0 *}
+{*                             failure --> Ep=posn of char causing failure    *}
+{* PROC IntegerToString(I,S) - convert integer I to string S                  *}
+{* PROC RealToString(R,S)    - convert double R to string S                   *}
+{*                                                                            *}
+{******************************************************************************}
+
+PROCEDURE Delete( VAR S:STRING; Pos,NoOfChars:INTEGER);                EXTERNAL;
+PROCEDURE Trim( VAR S:String );                                        EXTERNAL;
+PROCEDURE Insert( InS:STRING; VAR S:STRING; Pos:INTEGER);              EXTERNAL;
+PROCEDURE DblVAL(S:VOLATILE STRING; VAR R:DOUBLE; VAR ErrPos:INTEGER );EXTERNAL;
+PROCEDURE IntVAL( S:STRING; VAR I:INTEGER; VAR ErrPos:INTEGER );       EXTERNAL;
+PROCEDURE IntegerToString( I:INTEGER; VAR S:STRING );                  EXTERNAL;
+PROCEDURE RealToString( R:DOUBLE; Sf:INTEGER; VAR S:STRING );          EXTERNAL;
+
+PROCEDURE mkcstr(instr : STRING; var outstr:CString);                  EXTERNAL;
+
+
+
+
+{*****************************************************************************}
+{*                                                                           *}
+{*                      IO Error Handling Routines                           *}
+{*                                                                           *}
+{*****************************************************************************}
+
+#ifndef __alpha
+PROCEDURE IOErrorChecksON;                                             EXTERNAL;
+PROCEDURE IOErrorChecksOFF;                                            EXTERNAL;
+FUNCTION LastIOErrorCode:IOErrorCode;                                  EXTERNAL;
+#endif
+FUNCTION FileExists( Name:STRING ):BOOLEAN;                            EXTERNAL;
+
+{*****************************************************************************}
+{*                     END OF DOUBLE INCLUSION CHECK                         *}
+{*****************************************************************************}
+
+#define TurboP_def                   { set "file has been include" flag       }
+
+#endif

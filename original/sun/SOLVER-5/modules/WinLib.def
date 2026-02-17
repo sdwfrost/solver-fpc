@@ -1,0 +1,493 @@
+{***************************************************************************}
+{*                                                                         *}
+{*                                WINLIB.DEF                               *}
+{*                                                                         *}
+{***************************************************************************}
+{*                                                                         *}
+{*                 Header File for Sun Pascal XWindows toolkit             *}
+{*                                                                         *}
+{*  Author: WSC Gurney                              Last Update:21/09/95   *}
+{*  Modified: S Tobia                                                      *}
+{***************************************************************************}
+
+
+{***************************************************************************}
+{*                              DEPENDENCIES                               *}
+{***************************************************************************}
+#ifndef TurboP_def                { check if TurboP definitions present     }
+#include "TurboP.def"             { if not then insert them                 }  
+#endif
+#ifndef WinLib_def                { check if WinLib definitions present     }
+
+ 
+{***************************************************************************}
+{*                  CONSTANT & VARIABLE DEFINITIONS                        *}
+{***************************************************************************}
+CONST DefaultFontName        = 'DEFAULTFONT';
+      DefaultFillColorName   = 'MediumBlue';
+      DefaultDrawColorName   = 'White';
+      DefaultBorderColorName = 'White';
+      DefaultMsgFillName     = 'Sienna';
+      DefaultDataFillName    = 'Black';
+      DefaultStoreShadow     =  TRUE;
+      DefaultGetInput        =  TRUE;
+      DefaultWinName         =  'WinLib Rev '+Version;
+      MaxBuddies             =  20;
+
+VAR   CurWinName: EXTERN STRING;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{***************************************************************************}
+{*                              TYPE DEFINITIONS                           *}
+{***************************************************************************}
+TYPE XResID   = LONG;                         ColorID  = LONG;
+     CharSet  = SET OF CHAR;                  KeyStr   = varying[2] of CHAR;
+     BuddyReg = ARRAY[1..MaxBuddies] OF ^WinRec;
+     SysRec   = RECORD Dpy,DefFontInfo            : PTR;
+                       Scr                        : INTEGER;
+                       Root,DefColorMap           : XResID;
+                       RootDepth                  : INTEGER;
+                       DefFgd,DefBgd,DefBdr       : ColorID;
+                       DefDfill,DefMfill          : ColorID;
+                       StoreShadow,GetInput       : BOOLEAN;
+                END;
+
+     WinRec   = RECORD Win,Pix                        : XResID;
+                       Shadowed,GetKeyPr,ClipDisabled : BOOLEAN;
+                       KeyBuf                         : KeyStr;
+                       Fgd,Bgd,Bdr                    : ColorID;
+                       MaxWidth,MaxHeight             : INTEGER;
+                       ClipLeft,ClipRight             : INTEGER;
+                       ClipTop,ClipBottom             : INTEGER;
+                       WinGC,PixGC,OwnFontInfo        : PTR;
+                       CenterMessages,BoxMessages     : BOOLEAN;
+                       EraseOnExit, NullStart         : BOOLEAN;
+                       GoodChar                       : CharSet;
+                       MsgBdrColor,MsgTxtColor        : ColorID;
+                       MsgFillColor,DataFillColor     : ColorID;
+                       MsgWorkSpace,NoOfBuddies       : INTEGER;
+                       BuddyWins                      : BuddyReg;
+                END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{***************************************************************************}
+{*                                                                         *}
+{*                       WINDOW CONTROL ROUTINES                           *}
+{*                                                                         *}
+{***************************************************************************}
+{*                                                                         *}
+{* PROC OpenWindow( Win, Left, Top, Width, Height )                        *}
+{* PROC CloseWindow( Win )                                                 *}
+{* PROC MakeBudies(Win1,Win2)                                              *}
+{*                                                                         *}
+{*      Opens a window of given "width" and "height" with its top lefthand *}
+{*      corner at "left","top". The details of the window are stored in    *}
+{*      variable "win" by which the window is subsequently identified. The *}
+{*      foreground, background and border colors of the window are set to  *}
+{*      the current default values. If the current default behaviour is    *}
+{*      "shadowed" then a parallel pixmap is established  which can be     *}
+{*      used to repair the window if an expose event occurs. All windows   *}
+{*      solicit expose and mapping notify events. If the default behavour  *}
+{*      is "getinput" then keypress events are also solicted.              *}
+{*      CloseWindow closes and destroys the window refered to by "win"     *}
+{*      MakeBuddies registers Win2 as a "buddy" of Win1 and vice versa.    *}
+{*                                                                         *}
+{* PROC SaveDefaults( Buffer )                                             *}
+{* PROC RestoreDefaults( Buffer )                                          *}
+{*                                                                         *}
+{*      Save (restore) all window defaults and display info in (from) the  *}
+{*      variable "buffer" which is of type "sysrec". The default behaviour *}
+{*      of new windows can be altered by saving into "buffer", altering    *}
+{*      the appropriate fields and then restoring. The only fields which   *}
+{*      can be altered in the way are "DefFgd", "DefBgd", "DefBdr" which   *}
+{*      control colors, and "StoreShadow" which makes the window shadowed  *}
+{*      if TRUE, and "GetInput" which causes the solicitation of Keypress  *}
+{*      events.                                                            *}
+{*                                                                         *}
+{* PROC HideWindow( Win )                                                  *}
+{* PROC ShowWindow( Win )                                                  *}
+{*                                                                         *}
+{*      Hide (reveal) an open and active window. If the window is shadowed *}
+{*      then the info revealed will include all information written to the *}
+{*      window while it was hidden. Not to be confused with Close & Open   *}
+{*                                                                         *}
+{* FUNC Damaged( Win )                                                     *}
+{*                                                                         *}
+{*      Boolean function which returns TRUE if there are Expose events for *}
+{*      this window waiting to be processed.                               *}
+{*                                                                         *}
+{* PROC CopyFromShadow( Win )                                              *}
+{*                                                                         *}
+{*      Refresh the info displayed in "win" from its shadow (if it exists) *}
+{*                                                                         *}
+{***************************************************************************}
+
+PROCEDURE OpenWindow( VAR W:WinRec; Left,Top,Width,Height:INTEGER ); 
+                                                                    EXTERNAL;
+PROCEDURE CloseWindow( VAR W:WinRec );                              EXTERNAL;
+PROCEDURE MakeBuddies( VAR Win1,Win2:VOLATILE WinRec);              EXTERNAL;
+PROCEDURE SaveDefaults( VAR Buffer:SysRec );                        EXTERNAL;
+PROCEDURE RestoreDefaults( VAR B:SysRec );                          EXTERNAL;
+PROCEDURE HideWindow( VAR W:WinRec );                               EXTERNAL;
+PROCEDURE ShowWindow( VAR W:WinRec );                               EXTERNAL;
+FUNCTION  Damaged( VAR W:WinRec ) : BOOLEAN;                        EXTERNAL;
+PROCEDURE CopyFromShadow( VAR W:WinRec );                           EXTERNAL;
+
+
+
+
+{***************************************************************************}
+{*                                                                         *}
+{*                            DISPLAY CONTROL                              *}
+{*                                                                         *}
+{***************************************************************************}
+{*                                                                         *}
+{* PROC StartDisplay                                                       *}
+{*                                                                         *}
+{*      Open diaplay and initialise defaults. Called automatically by      *}
+{*      OpenWindow if system is uninitialised. CAN be called prior to call *}
+{*      to OpenWindow to facilitate opening windows with window default    *}
+{*      values not set to the global defaults.                             *}
+{*                                                                         *}
+{* PROC CloseDisplay                                                       *}
+{*                                                                         *}
+{*      Close down display connection and free up memory used thereby      *}
+{*                                                                         *}
+{* PROC FlushDisplay                                                       *}
+{*                                                                         *}
+{*      Flush display message buffer and force processing of drawing       *}
+{*      requests                                                           *}
+{*                                                                         *}
+{***************************************************************************}
+
+PROCEDURE StartDisplay;                                             EXTERNAL;
+PROCEDURE CloseDisplay;                                             EXTERNAL;
+PROCEDURE FlushDisplay;                                             EXTERNAL;
+
+
+
+
+
+
+{***************************************************************************}
+{*                                                                         *}
+{*                  MISCELLANEOUS INFORMATION FUNCTIONS                    *}
+{*                                                                         *}
+{***************************************************************************}
+{*                                                                         *}
+{* FUNC GetColorID( Name )   - return colorID which yields color "name"    *}
+{*                                                                         *}
+{* FUNC GetMaxX( Win )       - return max X possible in window "win"       *}
+{*                                                                         *}
+{* FUNC GetMaxY( Win )       - return max Y possible in window "win"       *}
+{*                                                                         *}
+{* FUNC TextWidth( S, Win )  - return width of "S" when written to "win"   *}
+{*                                                                         *}
+{* FUNC TextHeight( S, Win ) - return height of "S" when written to "win"  *}
+{*                                                                         *}
+{***************************************************************************}
+
+FUNCTION GetColorID( N:String               ): ColorID;             EXTERNAL;
+FUNCTION GetMaxX   ( VAR W:WinRec           ): INTEGER;             EXTERNAL;
+FUNCTION GetMaxY   ( VAR W:WinRec           ): INTEGER;             EXTERNAL;
+FUNCTION TextWidth ( S:String; VAR W:WinRec ): INTEGER;             EXTERNAL;
+FUNCTION TextHeight( S:String; VAR W:WinRec ): INTEGER;             EXTERNAL;
+
+
+
+
+
+
+
+
+
+
+{***************************************************************************}
+{*                                                                         *}
+{*                            DRAWING ROUTINES                             *}
+{*                                                                         *}
+{***************************************************************************}
+{*                                                                         *}
+{* PROC Point( Win, X1,Y1)                                                 *}
+{* PROC Line( Win, X1,Y1,X2.Y2 )                                           *}
+{* PROC Circle( Win, X1,Y1, R)                                             *}
+{*                                                                         *}
+{*      Draw a point, line or circle in "Win" using current foreground     *}
+{*      color and (where appropriate) linestyle for that window. Point     *}
+{*      falls at "X1","Y1". Line runs from "X1","Y1" to "X2","Y2". Circle  *}
+{*      is centered at "X1","Y1" and has radius "R".                       *}
+{*                                                                         *}
+{* PROC Rectangle( Win, Left, Top, Right, Bottom )                         *}
+{* PROC FillRectangle( Win, Left, Top, Right, Bottom )                     *}
+{*                                                                         *}
+{*      Draw (fill) a rectangle in "win" using current foreground color    *}
+{*      and style                                                          *}
+{*                                                                         *}
+{* PROC OutTextXY( Win, X,Y, Text )                                        *}
+{*                                                                         *}
+{*      Write the string "text" into "win" at "X","Y" using current fore-  *}
+{*      ground color. N.B. string is drawn with a opaque background, so it *}
+{*      obliterates any underlying information.                            *}
+{*                                                                         *}
+{* PROC SetClipArea( Win, Left, Top, Right, Bottom)                        *}
+{* PROC DisableClipping( Win )                                             *}
+{* PROC RestoreClipping( Win )                                             *}
+{*                                                                         *}
+{*      SetClipArea sets the clipping area for window "win" and its        *} 
+{*      associated pixmap to the rectangle defined by "left", "right",     *}
+{*      "top" and "bottom".                                                *}
+{*      DisableClipping forces clipping area up to the full area of "win"  *}
+{*      RestoreClipping restores clipping to area last set by SetClipArea  *}
+{*                                                                         *}
+{* PROC SetColor( Win, Color )                                             *}
+{* PROC SetBkColor( Win, Color )                                           *}
+{*                                                                         *}
+{*      Sets the current foreground (background) color for drawing in      *}
+{*     "win" to the colorId (pixel) held in "color".                       *}
+{*                                                                         *}
+{* PROC Clear( Win)                                                        *}
+{*                                                                         *}
+{*      Clear down "win" and its associated pixmap to current Bgd color    *}
+{*                                                                         *}
+{***************************************************************************}
+
+PROCEDURE Point( VAR W:WinRec; X1,Y1:INTEGER      );                EXTERNAL;
+PROCEDURE Line( VAR W:WinRec; X1,Y1,X2,Y2:INTEGER );                EXTERNAL;
+PROCEDURE Circle( VAR W:WinRec; X1,Y1,R:INTEGER);                   EXTERNAL;
+PROCEDURE Rectangle( VAR W:WinRec; Left,Top,Right,Bottom:INTEGER ); EXTERNAL;
+PROCEDURE FillRectangle( VAR W:WinRec;
+                            Left,Top,Right,Bottom:INTEGER);         EXTERNAL;
+PROCEDURE OutTextXY( VAR W:WinRec; X,Y:INTEGER; S:String );         EXTERNAL;
+PROCEDURE SetClipArea( VAR W:WinRec; Left,Top,Right,Bottom:INTEGER);EXTERNAL;
+PROCEDURE DisableClipping( VAR W:WinRec );                          EXTERNAL;
+PROCEDURE RestoreClipping( VAR W:WinRec );                          EXTERNAL;
+PROCEDURE SetColor( VAR W:WinRec; C:ColorID );                      EXTERNAL;
+PROCEDURE SetBkColor( VAR W:WinRec; C:ColorID);                     EXTERNAL;
+PROCEDURE Clear( VAR W:WinRec );                                    EXTERNAL;
+
+
+
+
+{*************************************************************************}
+{*                                                                       *}
+{*                         FONT CONTROL ROUTINES                         *}
+{*                                                                       *}
+{*************************************************************************}
+{*                                                                       *}
+{* PROC LoadFont( Name,FIP )                                             *}
+{*                                                                       *}
+{*      Load font specified by "name" and set FIP to point to FontInfo   *}
+{*                                                                       *}
+{* PROC SaveCurFont( Win, Buf );                                         *}
+{* PROC SetFont( Win, Buf );                                             *}
+{*                                                                       *}
+{*      Save (set) the current font for window "win" to (from) "buf"     *}
+{*                                                                       *}
+{*************************************************************************}
+
+PROCEDURE LoadFont( Name:STRING; VAR FIP:PTR );                   EXTERNAL;
+PROCEDURE SaveCurFont( VAR W:WinRec; VAR Buf:PTR );               EXTERNAL;
+PROCEDURE SetFont( VAR W:WinRec; Buf:PTR );                       EXTERNAL;
+
+
+
+
+
+
+{*************************************************************************}
+{*                                                                       *}
+{*                           KEYBOARD SERVICE                            *}
+{*                                                                       *}
+{*************************************************************************}
+{*                                                                       *}
+{* FUNC KeyPressed( Win )                                                *}
+{*                                                                       *}
+{*      Returns TRUE iff there is a valid character waiting in the       *}
+{*      keyboard buffer of window "win" or in the X event queue for that *}
+{*      window                                                           *}
+{*                                                                       *}
+{* PROC ReadKey( Win, K )                                                *}
+{*                                                                       *}
+{*      Read a key press from the keyboard without echo. Processing is   *}
+{*      blocked until a valid keypress is received. Result is returned   *}
+{*      in the STRING K. Normal characters are returned as a string of   *}
+{*      length 1 set to the read character. Cursor keys are returned as  *}
+{*      a string of length 2 the first character being ESC and the       *}
+{*      second indicating the nature of the cursor movement required:    *}
+{*      left-L, right-R, up-U, down-D, home-H, end-E, prior-P, next-N    *}
+{*      insert-i, delete-d                                               *}
+{*                                                                       *}
+{* PROC Beep                                                             *}
+{*                                                                       *}
+{*      Sound a single beep on the system horn                           *}
+{*                                                                       *}
+{*************************************************************************}
+
+
+FUNCTION  KeyPressed( VAR W:WinRec ):BOOLEAN;                     EXTERNAL;
+PROCEDURE ReadKey(    VAR W:WinRec; VAR K:KeyStr );               EXTERNAL;
+PROCEDURE Beep;                                                   EXTERNAL;
+
+
+
+
+
+
+
+{***************************************************************************}
+{*                                                                         *}
+{*                         SCREEN I/O ROUTINES                             *}
+{*                                                                         *}
+{***************************************************************************}
+{*    All routines output at a screen position defined by absolute pixel   *}
+{*    coordinates in the specified window. All routines are controlled by  *}
+{*    a set of constants held in the window information record.            *}
+{*    All routines leave the clipping area set to full window. A call to   *}
+{*    RestoreClipping resets it to the value last set by SetClipArea.      *}
+{***************************************************************************}
+{*                                                                         *}
+{*  PROC GetBoolean      - Display Prompt P, aquire new value for B        *}
+{*  PROC GetChar         - Display prompt P, aquire new value for C        *}
+{*  PROC GetString       - Display promt P, aquire new value for S         *}
+{*  PROC GetInteger      - Display prompt P, aquire new value for I        *}
+{*  PROC GetReal         - Display prompt P, aquire new value for R        *}
+{*  PROC DisplayMessage  - Displays message P                              *}
+{*  PROC EraseMessage    - Erases message P (or string of same length)     *}
+{*                                                                         *}
+{***************************************************************************}
+{*                                                                         *}
+{*    NullStart      - TRUE -->Routines start with clean slate             *}
+{*                     FALSE(default) --> Routines display value on entry  *}
+{*    CenterMessages - TRUE (default) --> Display centred at X,Y           *}
+{*                     FALSE --> Display has top left corner at X,Y        *}
+{*    BoxMessages    - TRUE(default) --> Display enclosed in box           *}
+{*                   - FALSE --> No box.                                   *}
+{*    EraseOnExit    - TRUE(default) --> Display erased on exit from proc  *}
+{*                   - FALSE --> Data echoed and disply left on exit       *}
+{*    GoodChar       - A set of characters (empty by default) which is     *}
+{*                     validate input to GM_GetChar. Ignored if set empty  *}
+{*    MsgTxtColor    - Color to write messages                             *}
+{*    MsgFillColor   - Message Background color                            *}
+{*    DataFillColor  - Data background filled in this color                *}
+{*    MsgBdrColor    - If boxing ON then box drawn in this color           *}
+{*                                                                         *}
+{***************************************************************************}
+
+PROCEDURE GetBoolean(VAR W:WinRec; VAR B:BOOLEAN; P:STRING;
+                                                  X,Y:INTEGER);     EXTERNAL;
+PROCEDURE GetChar( VAR W:WinRec; VAR C:CHAR; P:STRING; X,Y:INTEGER);EXTERNAL;
+PROCEDURE GetString( VAR W:WinRec; VAR S:STRING; Len:INTEGER;
+                                            P:STRING; X,Y:INTEGER); EXTERNAL;
+PROCEDURE GetInteger( VAR W:WinRec; VAR I:INTEGER; f:INTEGER;
+                                           P:STRING;  X,Y:INTEGER); EXTERNAL;
+PROCEDURE GetReal( VAR W:WinRec; VAR R:DOUBLE; f:INTEGER;
+                                           P:STRING;  X,Y:INTEGER); EXTERNAL;
+PROCEDURE DisplayMessage( VAR W:WinRec; S:STRING; X,Y:INTEGER);     EXTERNAL;
+PROCEDURE EraseMessage( VAR W:WinRec; S:STRING;  X,Y:INTEGER);      EXTERNAL;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{*************************************************************************}
+{*                                                                       *}
+{*                     MISCELLANEOUS ODDS AND SODS                       *}
+{*                                                                       *}
+{*************************************************************************}
+{*                                                                       *}
+{* PROC ReSizeFocusWindow( Width, Height );                              *}
+{*                                                                       *}
+{*      Resize the window currently holding the keyboard focus to        *}
+{*      "width" by "height" in pixels. Useful for forcing a resize in    *}
+{*      windows owned by other applications - eg the terminal emulator   *}
+{*                                                                       *}
+{* FUNC MonoDisplay:BOOLEAN                                              *}
+{*                                                                       *}
+{*      Returns TRUE if current display is mono, FALSE otherwise         *}
+{*                                                                       *}
+{*************************************************************************}
+
+PROCEDURE ReSizeFocusWindow( NewWidth,NewHeight:INTEGER );        EXTERNAL;
+FUNCTION  MonoDisplay:BOOLEAN;                                    EXTERNAL;
+
+
+
+{*************************************************************************}
+{*                    Set double inclusion flag                          *}
+{*************************************************************************}
+
+
+#define WinLib_def
+
+#endif

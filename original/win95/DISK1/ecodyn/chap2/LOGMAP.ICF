@@ -1,0 +1,25 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                                 LOGMAP.ICF                                *}
+{*                                                                           *}
+{*                   ITERATOR constant file for logistic map                 *}
+{*                                                                           *}
+{*   State Variables:    S[1] <--- Population size, n                        *}
+{*                                                                           *}
+{*   Coefficients   :    C[1] <--- Intrinsic growth rate, r                  *}
+{*                                                                           *}
+{*   Outputs (Screen):   plt[1] <-- nt                                       *}
+{*            (File) :   opt[1] <-- nt                                       *}
+{*                                                                           *}
+{*                                                                           *}
+{*****************************************************************************}
+
+CONST NoofStaVar   = 1;
+      NoofHisVar   = 1;
+      NoofOptVar   = 1;
+      NoofPltVar   = 1;
+      NoofCoeffs   = 1;
+      RingBufLen   = 0;
+      
+      n0 = 0.0001;	{initial state}
+      a  = 1000;

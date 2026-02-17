@@ -1,0 +1,37 @@
+{************************************************************************}
+{**                                                                    **}
+{**                              EXP.DEF                               **}
+{**                                                                    **}
+{**         Solver definition simple exponential test model            **}
+{**                                                                    **}
+{************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; C:CVEC );
+
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Gradient( VAR G:SVEC; S:SVEC; C:CVEC; t:DOUBLE );
+
+BEGIN G[1]:=-C[1]*S[1];
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC; C:CVEC; t:DOUBLE );
+
+BEGIN WITH memo DO
+      BEGIN opt[1]:=S[1];
+            plt[1]:=S[1];
+      END;
+END;

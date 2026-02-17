@@ -1,0 +1,33 @@
+{************************************************************************}
+{*                                                                      *}
+{*                             Norling.map                              *}
+{*                                                                      *}
+{************************************************************************}
+
+
+{************************************************************************}
+{*                                                                      *}
+{*             Map definition file for "Norling" model                  *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST PointsPerScan = 500;
+      NoOfCoeffs    = 2;
+
+
+TYPE CfVec = ARRAY[1..NoOfCoeffs] OF DOUBLE;
+
+
+FUNCTION Next( Now:DOUBLE; C:CfVec ):DOUBLE;
+
+VAR K,ThetaC,Trial,Alpha,Nx:DOUBLE;     CONST Beta=0.2;
+
+BEGIN K:=C[1]; ThetaC:=C[2];
+      Alpha:=ModOne(K-Beta);
+      Trial:=ModOne( Now+Alpha );
+      IF Trial<ThetaC THEN Nx:=ModOne(Now+K) ELSE Nx:=Beta;
+      Next:=Nx;
+END;
+

@@ -1,0 +1,43 @@
+{************************************************************************}
+{*                                                                      *}
+{*                               LARCOM.CON                             *}
+{*                                                                      *}
+{*             SOLVER constant file for larval competition model        *}
+{*                                                                      *}
+{*  State Variables: S[1] <---  Juvenile (larval) stage population      *}
+{*                   S[2] <---  Adult population                        *}
+{*                   S[3] <---  Juvenile Stage duration                 *}
+{*                                                                      *}
+{* Coefficients    : C[1] <---- Adult per capita fecundity              *}
+{*                   C[2] <---- Juvenile per capita mortality           *}
+{*                   C[3] <---- Adult per capita mortality              *}
+{*                   C[4] <---- Initial proportional deviation from     *}
+{*                              steady state                            *}
+{*                                                                      *}
+{* Constants       : Theta <---- Resource supply rate                   *}
+{*                                                                      *}
+{* Notes: 1) Calculation is initialised as if it had been in the steady *}
+{*           state up to t=0. At t=0 the adult population is set to     *}
+{*           (1+C[4])*Steady State Adult Population.                    *}
+{*                                                                      *}
+{*        2) DON'T use too long minium timesteps. The calculation runs  *}
+{*           OK with long steps at first, but as the oscillations build *}
+{*           you need smaller ones. With the built-in parameters a good *}
+{*           choice is dTmin=0.005                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 3;
+       NoofHisVar   = 2;
+       NoofOptVar   = 3;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 4;
+       RingBufLen   = 10000;
+
+
+       L=1; 
+       A=2; 
+       tau=3;
+
+       Theta=1.0;

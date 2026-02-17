@@ -1,0 +1,127 @@
+{******************************************************************************}
+{*                                                                            *}
+{*                                Matrix.def                                  *}
+{*                                                                            *}
+{*                     Header File for Module Matrix.def                      *}
+{*                                                                            *}
+{*  Author: WSC Gurney, N. Broekhuizen               Last Revision: 26/05/95  *}
+{*                                                                            *}
+{******************************************************************************}
+
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                                Dependencies                                *}
+{*                                                                            *}
+{******************************************************************************}
+
+#ifndef TurboP_def                        {check if Matrix definitions present }
+#include "TurboP.def"                     {if not then insert them             }
+#endif
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                             Double inclusion check                         *}
+{*                                                                            *}
+{******************************************************************************}
+
+#ifndef Matrix_def                        {insert definitions only if they're  }
+                                          {not already present                 }
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                              Exported Constants                            *}
+{*                                                                            *}
+{******************************************************************************}
+
+
+CONST    MaxDimension  = 20;
+VAR      CurDimension  : INTEGER;        {initialised in SetDimension}
+         MatrixResult  : INTEGER;        {OpOK=0, Singularity=1,2    }
+         SortEigenVals : BOOLEAN;        {initialised in SetDimension} 
+
+
+{**************************************************************************}
+{*                         EXPORTED TYPE DEFINITIONS                      *}
+{**************************************************************************}
+
+TYPE COMPLEX    = RECORD Rl,Im:DOUBLE END;
+
+     Dimension  = 1..MaxDimension;
+     RealMatrix = ARRAY[Dimension,Dimension] OF DOUBLE;
+     CompMatrix = ARRAY[Dimension,Dimension] OF COMPLEX;
+     IntVector  = ARRAY[Dimension] OF INTEGER;
+     RealVector = ARRAY[Dimension] OF DOUBLE;
+     CompVector = ARRAY[Dimension] OF COMPLEX;
+
+
+
+
+
+
+
+
+{**************************************************************************}
+{*                                                                        *}
+{* PROCEDURE C_Add(A,B,Res)  - Add complex A to B , result in "Res"       *}
+{* PROCEDURE C_Mult(A,B,Res) - Multiply complex A and B, result in "Res"  *}
+{*                                                                        *}
+{**************************************************************************}
+
+PROCEDURE C_Mult( A,B:COMPLEX; VAR result:COMPLEX );             EXTERNAL;
+PROCEDURE C_Add( A,B:COMPLEX; VAR result:COMPLEX );              EXTERNAL;
+
+
+{**************************************************************************}
+{*                                                                        *}
+{* PROCEDURE SetDimension(D)  - set the dimensionality of current working *}
+{*                              to the value D; set SortEigenVals to true.*}
+{* FUNCTION GetCurDimension  - Return the currently set value of the      *}
+{*                             working dimension.                         *}
+{*                                                                        *}
+{**************************************************************************}
+
+PROCEDURE SetDimension( D:Dimension );                             EXTERNAL;
+FUNCTION  GetCurDimension:Dimension;                               EXTERNAL;
+
+
+
+{**************************************************************************}
+{*                                                                        *}
+{* PROCEDURE GetEigenValues(M,E) - Calculate all the eigenvalues of the   *}
+{*                                 real matrix stored in the upper left   *}
+{*                                 corner (1..D,1..D) of M. Return the    *}
+{*                                 calculated values in E.                *}
+{*                                 If SortEigenValues is TRUE (default)   *}
+{*                                 then values are sorted in descending   *}
+{*                                 order of real part.                    *}
+{*                                                                        *}
+{**************************************************************************}
+
+PROCEDURE GetEigenValues( M:RealMatrix; VAR EigenVals:CompVector );EXTERNAL;
+
+
+{**************************************************************************}
+{*                                                                        *}
+{* FUNCTION RealDet( Rm ) - Calculate determinant of a real matric Rm     *}
+{*                                                                        *}
+{* PROCEDURE GetCompDet( Cm, Cd ) - calculate determinant of a complex    *}
+{*                                  matrix Cm, and return ( complex)      *}
+{*                                  result in Cd                          *}
+{*                                                                        *}
+{**************************************************************************}
+
+FUNCTION RealDet( M:RealMatrix ):DOUBLE;                           EXTERNAL;
+PROCEDURE GetComplexDet( M:CompMatrix; VAR Det:COMPLEX );          EXTERNAL;
+
+
+{*************************************************************************}
+{*                                                                       *}
+{*                        Set "Matrix present" flag                      *}
+{*                                                                       *}
+{*************************************************************************}
+#define Matrix_def
+#endif                                  {end of "skip double inclusion    }

@@ -1,0 +1,15 @@
+# cive.yaml - Competition in varying environment (Ch.6)
+# C[1]=ThetaHat, C[2]=tau
+# Initial state set by Get_Initial_State (S[1]=1, S[2]=0.1, S[3]=0.1)
+results: cive_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.1
+halt_time: 50.0
+coefficients:
+  - 5.0
+  - 0.5
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 3.0

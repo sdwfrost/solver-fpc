@@ -1,0 +1,75 @@
+{************************************************************************}
+{*                                                                      *}
+{*                               LGDD.IDF                               *}
+{*                                                                      *}
+{*               ITERATOR definition file for spatial model             *} 
+{*              with logistic growth and diffusive dispersal            *}
+{*                                                                      *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+VAR Pj:ARRAY[-MaxDisp..MaxDisp] OF DOUBLE;
+    MidPnt,MxL,MxR:INTEGER;  gamma:double;
+ 
+
+PROCEDURE Get_History( VAR History:HVEC; Coeff:CVEC; time:LONGINT );
+BEGIN History[1]:=0.0;
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Co:CVEC );
+var i:INTEGER; sum, AbsDisp,nm:DOUBLE;
+BEGIN MidPnt:=NoofStaVar DIV 2;
+      sum:=0.0; nm:=Co[1];
+      MxL:=-MaxDisp;  MxR:=MaxDisp;
+      for  i:=-MaxDisp to MaxDisp 
+         do begin AbsDisp:=abs(i);
+                  Pj[i]:=1-AbsDisp/nm; 
+                  if Pj[i]<0.0 then Pj[i]:=0.0;
+                  sum:=sum+Pj[i]; 
+            end;
+      for i:=-MaxDisp to MaxDisp 
+         do begin Pj[i]:=Pj[i]/sum;
+                  if (MxL=-MaxDisp) and (Pj[i]>0.0) then MxL:=i-1;
+                  if (MxL>=MaxDisp) and (MxR=MaxDisp) and (Pj[i]=0.0)
+                         then MxR:=i;
+            end;
+      for i:=1 to NoofStaVar do Initial_State[i]:=0.0;
+      Initial_State[MidPnt]:=K0/2;
+      gamma:=Co[2]; if gamma >=0.9999 then gamma :=0.9999 
+END;
+
+
+PROCEDURE Get_Next( VAR NV:SVEC; CS:SVEC;  Co:CVEC; time:LONGINT );
+var i,j:INTEGER;  Np:ARRAY[1..NoofStaVar] of DOUBLE; 
+BEGIN for i:=1 to NoofStaVar do
+         begin  NV[i]:=0.0;  
+                Np[i]:=K0*CS[i]/(CS[i]+gamma*(K0-CS[i]));
+         end;
+      for i:=1 to NoofStaVar
+        do for j:= MxL to MxR
+             do if (i+j>=1) and (i+j<=NoofStaVar)
+                 then NV[i+j]:=NV[i+j]+Pj[j]*Np[i];
+END;
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; Co:CVEC; t:LONGINT );
+VAR tf:text; i:integer; dumptime,Tp:double; fn:STRING; f:MxFilid;
+BEGIN dumptime:=Co[3]; fn:='dist.mx';
+      if t=dumptime
+      then begin NewMX(f,fn,2);
+                 for i:=1 to NoofStaVar
+                     do begin WriteElement(f,i,1,i);
+                              WriteElement(f,i,2,CS[i]);
+                        end;
+                 CloseMX(f);
+           end;
+      Tp:=0.0; for i:=1 to NoofStaVar do Tp:=Tp+CS[i];
+      WITH memo DO
+      BEGIN his[1]:=0.0;
+            plt[1]:=Tp;
+            opt[1]:=Tp;
+      END;
+END;

@@ -1,0 +1,54 @@
+{************************************************************************}
+{**                                                                    **}
+{**                               PHC.DEF                              **}
+{**                                                                    **}
+{**   Model definition file 3-level for L-V model with logistic plant  **}
+{**   dP/dt = rP(1-P/K) - aPH   dH/dt = aPH - bCH   dC/dt = bCH - mC   **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 5/3/93     **}
+{**                                                                    **}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  {no history to initialise - do nothing}
+END;
+
+PROCEDURE Get_Initial_State( Var Initial_State:SVEC; Coeffs:CVEC );
+BEGIN  {leave initialisation until run-time}
+END;
+
+
+
+
+PROCEDURE Get_Gradient( VAR Gradient:SVEC; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR C,H,P,dPdt,dHdt,dCdt,r,m,a,b,K:DOUBLE;
+
+BEGIN  r:=Coeffs[1];  K:=Coeffs[2];  a:=Coeffs[3];  b:=Coeffs[4];
+       m:=Coeffs[5];
+       P:=State[1];   H:=State[2];   C:=State[3];
+       dPdt:=r*P*(1-P/K) - a*P*H;
+       dHdt:=a*P*H - b*C*H;
+       dCdt:=b*C*H-m*C;
+       Gradient[1]:=dPdt;
+       Gradient[2]:=dHdt;
+       Gradient[3]:=dCdt;
+END;
+
+
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR P,H,C:DOUBLE;
+
+BEGIN P:=State[1];  H:=State[2];  C:=State[3];
+      WITH memo DO
+      BEGIN Opt[1]:=P;  Opt[2]:=H;  Opt[3]:=C;
+            Plt[1]:=P;  Plt[2]:=H;  Plt[3]:=C;
+            His[1]:=0.0;         {this doesnt do anything in the model  }
+                                 {but it avoids an uninitialied variable}  
+      END;
+END;

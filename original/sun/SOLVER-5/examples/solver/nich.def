@@ -1,0 +1,42 @@
+{************************************************************************}
+{**                                                                    **}
+{** NICH.DEF - solver definition file for Nicholson's Blowflies model  **}
+{**                                                                    **}
+{************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR H:HVEC; C:CVEC; t:DOUBLE );
+
+BEGIN H[1]:=0.0;
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR I:SVEC; C:CVEC );
+
+BEGIN I[1]:=0.0;
+END;
+
+
+
+PROCEDURE Get_Gradient( VAR G:SVEC; S:SVEC; C:CVEC; t:DOUBLE );
+
+VAR R,D,Im:DOUBLE;
+
+BEGIN R:=PastValue(1,t-1.0);
+      D:=C[2]*S[1];
+      IF t<0.5 THEN Im:=0.1 ELSE Im:=0.0;
+      G[1]:=R+Im-D;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC; C:CVEC; t:DOUBLE );
+
+BEGIN WITH memo DO
+      BEGIN opt[1]:=S[1];
+            plt[1]:=S[1];
+            his[1]:=C[1]*S[1]*exp(-S[1]);
+      END;
+END;

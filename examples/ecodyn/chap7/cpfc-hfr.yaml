@@ -1,0 +1,18 @@
+# cpfc-hfr.yaml - Three-level foodchain (Ch.7)
+# C[1]=Phi, C[2]=dc (carnivore death rate)
+results: cpfc-hfr_out.mx
+params: ""
+dt: 0.05
+start_time: 0.0
+output_interval: 0.2
+halt_time: 200.0
+coefficients:
+  - 5.0
+  - 0.2
+initial_state:
+  - 5.0
+  - 2.0
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 10.0

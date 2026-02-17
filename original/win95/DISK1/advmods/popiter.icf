@@ -1,0 +1,17 @@
+{************************************************************************}
+{*                                                                      *}
+{*                            PopITER.ICF                               *}
+{*                                                                      *}
+{*       ITERATOR constant file for discrete time population model      *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 100;
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 3;    {C[1]=A0; C[2]=power;  C[3]=N0}
+       RingBufLen   = 0;
+
+

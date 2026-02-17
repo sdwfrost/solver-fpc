@@ -1,0 +1,19 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            LAKE2.CON                               **}
+{**                                                                    **}
+{**               Constant file for lake pollution model               **}
+{**                dP/dt = (Rp/V)Pr-((Rp+Ru)/V)P                       **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:1/1/92     **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 4;
+       RingBufLen   = 0;
+

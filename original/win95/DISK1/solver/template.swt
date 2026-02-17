@@ -1,0 +1,39 @@
+{*************************************************************************}
+{*                                                                       *}
+{*                                                                       *}
+{*                                                                       *}
+{*************************************************************************}
+
+
+{**************************************************************************}
+{*                                                                        *}
+{*                    ***  GET_SWITCH_FUNCTIONS  ***                      *}
+{*                                                                        *}
+{* Functions that determine the value of switching functions are declared *}
+{* here betweem BEGIN and END.  For example:                              *}
+{*                                                                        *}
+{*                         Values[1]:=cos(time);                          *}
+{*                                                                        *}
+{* declares that the first switching variable will change state each time *}
+{* the cos of t changes sign.                                             *}
+{**************************************************************************}
+
+PROCEDURE GET_SWITCH_FUNCTIONS( VAR values:SWFVEC;
+                                    State:SVEC; time:DOUBLE; Coeffs:CVEC );
+
+BEGIN 
+END;
+
+
+{**************************************************************************}
+{*                         ***  RESET_STATE  ***                          *}
+{* State and other variables may change their values at the time a        *}
+{* "switch" occurs. You can define those changes here, between the BEGIN  *}
+{* and END statements.                                                    *}
+{**************************************************************************}
+
+PROCEDURE RESET_STATE( SwitchNo:INTEGER; TransTime:DOUBLE;
+                      HighToLowTrans: BOOLEAN;VAR State:SVEC; Coeffs:CVEC );
+BEGIN
+END;
+

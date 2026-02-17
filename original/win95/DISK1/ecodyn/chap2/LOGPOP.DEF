@@ -1,0 +1,32 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                                 LOGPOP.DEF                                *}
+{*                                                                           *}
+{*            SOLVER definition file for logistic population model           *}
+{*                                                                           *}
+{*****************************************************************************}
+
+PROCEDURE Get_History( VAR H:HVEC; C:CVEC; t:DOUBLE);
+BEGIN {no history to initialise} END;
+
+
+PROCEDURE Get_Initial_State( VAR I_St:SVEC; C:CVEC);
+BEGIN {do nothing -- initialise at run time} END;
+
+
+PROCEDURE Get_Gradient(VAR G:SVEC;  S:SVEC; C:CVEC; t:DOUBLE);
+VAR N,r,K,dNdt:DOUBLE;
+BEGIN N:=S[1]; r:=C[1]; K:=C[2];
+      dNdt:=r*N*(1-N/K);
+      G[1]:=dNdt;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC;  C:CVEC; t:DOUBLE);
+BEGIN WITH memo 
+      DO BEGIN his[1]:=0.0;  {avoids uninitialised variable}
+               opt[1]:=S[1];
+               plt[1]:=S[1];
+         END;
+END;

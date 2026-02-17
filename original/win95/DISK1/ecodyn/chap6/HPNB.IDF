@@ -1,0 +1,40 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                                  HPNB.IDF                                 *}
+{*                                                                           *}
+{*   ITERATOR definition file for Nicholson-Bailey host-parasitoid model     *}
+{*                                                                           *}
+{*****************************************************************************}
+
+PROCEDURE Get_History( VAR H:HVEC; C:CVEC; t:DOUBLE);
+BEGIN {no history to initialise} END;
+
+
+PROCEDURE Get_Initial_State( VAR I_St:SVEC; Co:CVEC);
+VAR R:DOUBLE;
+BEGIN R:=Co[1]; 
+      I_St[1]:=ln(R)/(alpha*(R-1));   {Host at equilibrium}
+      I_St[2]:=1.1*ln(R)/alpha;   {small parasitoid perturbation} 
+END;
+
+
+PROCEDURE Get_Next(VAR Next:SVEC;  CurS:SVEC; Co:CVEC; t:DOUBLE);
+VAR R,Ht,Pt,Htp,Ptp:DOUBLE;
+BEGIN R:=Co[1]; 
+      Ht:=CurS[1]; Pt:=CurS[2];
+      Htp:=R*Ht*exp(-alpha*Pt);
+      Ptp:=R*Ht*(1-exp(-alpha*Pt));
+      Next[1]:=Htp;
+      Next[2]:=Ptp;
+ 
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC;  C:CVEC; t:DOUBLE);
+BEGIN WITH memo 
+      DO BEGIN his[1]:=0.0;  {avoids uninitialised variable}
+               opt[1]:=S[1]; opt[2]:=S[2];
+               plt[1]:=S[1]; plt[2]:=S[2];
+         END;
+END;

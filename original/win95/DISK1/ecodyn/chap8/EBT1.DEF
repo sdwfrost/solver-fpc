@@ -1,0 +1,81 @@
+{************************************************************************}
+{**                                                                    **}
+{**                             EBT1.DEF                               **}
+{**                                                                    **}
+{**                                                                    **}
+{************************************************************************}
+
+VAR ClockGrad:DOUBLE;  CurRecCo:INTEGER;
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  END;
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; C:CVEC );
+VAR num,age,wt:INTEGER; N0,A0,W0:DOUBLE;
+BEGIN  ClockGrad:=1/CohortWidth;
+       Initial_State[Clock]:=0.0;   
+       FOR num:=1 TO Cohorts DO 
+       BEGIN age:=num+Cohorts; wt:=age+Cohorts;
+             A0:=(Cohorts-num)*CohortWidth;
+             N0:=2*exp(-delta*A0);
+             Initial_State[num] :=N0 ;         
+             Initial_State[age] :=N0*A0;    
+             Initial_State[wt]  :=N0*wR;
+       END;     
+       CurRecCo:=1;
+END;
+
+
+PROCEDURE Get_Gradient( VAR G:SVEC; S:SVEC; C:CVEC; t:DOUBLE );
+VAR num,age,wt:INTEGER; aM,CoR,R,TotWt,AvAge,AdWt,gR,CoG:DOUBLE;
+BEGIN aM:=C[1]; TotWt:=0.0;  AdWt:=0.0;
+      FOR num:=1 TO Cohorts
+      DO BEGIN age:=num+Cohorts;  wt:=age+Cohorts;
+               IF S[num]=0.0 THEN AvAge:=0.0 ELSE AvAge:=S[age]/S[num];
+               TotWt:=TotWt+S[wt];
+               IF AvAge>=aM THEN AdWt:=AdWt+S[wt];
+         END;
+      gR:=theta/TotWt; 
+      R:=(theta/TotWt)*(AdWt/eps/wR);
+      FOR num:=1 TO Cohorts
+      DO BEGIN age:=num + Cohorts; wt:=age+Cohorts;
+               IF S[num]=0.0 THEN AvAge:=0.0 ELSE AvAge:=S[age]/S[num];
+               IF AvAge<aM THEN CoG:=gR ELSE CoG:=0.0;
+               IF (num=CurRecCo) THEN CoR:=R ELSE CoR:=0.0; 
+               G[num]:=CoR - delta*S[num];
+               G[age]:=S[num] - delta*S[age];
+               G[wt]:=CoR*wR+(CoG-delta)*S[wt]      
+         END;
+      G[Clock]:=ClockGrad;
+END;
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; VAR S:SVEC; C:CVEC; t:DOUBLE );
+VAR num,age,wt:INTEGER; aM,AvAge,TotWt,AdWt,TotPop,R:DOUBLE;
+BEGIN IF S[Clock] > ClockThreshold      
+      THEN BEGIN IF CurRecCo<Cohorts THEN CurRecCo:=CurRecCo+1
+                                     ELSE CurRecCo:=1;
+                 num:=CurRecCo; age:=num+Cohorts;  wt:=age+Cohorts;
+                 S[num]   :=0.0;                   {zero number of individuals}
+                 S[age]   :=0.0;                   {zero cohort age stock     }
+                 S[wt]    :=0.0;                   {zero cohort weight stock  }
+                 S[Clock] :=0.0;                   {Reset Clock               }                        
+           END;
+      aM:=C[1]; TotPop:=0.0; TotWt:=0.0;  AdWt:=0.0;
+      FOR num:=1 TO Cohorts
+      DO BEGIN age:=num+Cohorts;  wt:=age+Cohorts;
+               IF S[num]=0.0 THEN AvAge:=0.0 ELSE AvAge:=S[age]/S[num];
+               TotPop:=TotPop+S[num]; TotWt:=TotWt+S[wt];
+               IF AvAge>=aM THEN AdWt:=AdWt+S[wt];
+         END; 
+      R:=(theta/eps/wR)*(AdWt/TotWt);  
+      WITH memo DO
+      BEGIN opt[1]:=TotPop;
+            plt[1]:=TotPop;
+            opt[2]:=R;
+            plt[2]:=5*R;      
+      END;
+END;
+

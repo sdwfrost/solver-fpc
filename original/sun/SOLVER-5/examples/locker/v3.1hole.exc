@@ -1,0 +1,22 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                             corbet/v3.1hole.exc                          *}
+{*                                                                          *}
+{*            Extinction condition definition for Corbet V3L model          *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+FUNCTION Extinct( VAR S:SeqRec; VAR C:CfVec ):BOOLEAN;
+
+VAR i:INTEGER; Hit:BOOLEAN;  Phi,HoleWidth,CurLimit:DOUBLE;
+
+BEGIN i:=1; Hit:=FALSE;
+      Phi:=C[2]; HoleWidth:=C[4]; CurLimit:=Phi-HoleWidth;
+      WITH S
+      DO WHILE (i<=RptLen) AND NOT Hit
+         DO BEGIN Hit:=(Theta[i]>CurLimit);
+                  i:=i+1;
+            END;
+      Extinct:=Hit;
+END;

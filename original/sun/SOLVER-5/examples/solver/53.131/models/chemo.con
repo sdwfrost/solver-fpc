@@ -1,0 +1,19 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            CHEMO.CON                               **}
+{**                                                                    **}
+{**                 Constant file for chemostat model                  **}
+{**        dF/dt = D(Fr-F)- aFC                    dC/d =  aFC - mC    **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:2/1/92     **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 2;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 4;
+       RingBufLen   = 0;
+

@@ -1,0 +1,20 @@
+# lv2p.yaml - Two-linked-patch Lotka-Volterra (Ch.9)
+# C[1]=AlphaA, C[2]=AlphaB, C[3]=sigma (migration rate)
+results: lv2p_out.mx
+params: ""
+dt: 0.05
+start_time: 0.0
+output_interval: 0.2
+halt_time: 200.0
+coefficients:
+  - 1.0
+  - 1.0
+  - 0.1
+initial_state:
+  - 5.0
+  - 1.0
+  - 5.0
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 10.0

@@ -1,0 +1,14 @@
+# emtox.yaml - Growth-toxicant model (Ch.4)
+# C[1]=k1
+# Initial state set by Get_Initial_State (L=5, W=10)
+results: emtox_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.1
+halt_time: 20.0
+coefficients:
+  - 0.5
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 400.0

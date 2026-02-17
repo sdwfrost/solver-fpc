@@ -1,0 +1,20 @@
+# chemo.yaml - Chemostat model
+# dF/dt = D*(Fr-F) - a*F*C, dC/dt = a*F*C - m*C
+# C[1]=D, C[2]=Fr, C[3]=a, C[4]=m
+results: chemo_out.mx
+params: ""
+dt: 0.05
+start_time: 0.0
+output_interval: 0.1
+halt_time: 50.0
+coefficients:
+  - 0.5
+  - 10.0
+  - 0.2
+  - 0.3
+initial_state:
+  - 10.0
+  - 1.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 15.0

@@ -1,0 +1,28 @@
+{************************************************************************}
+{**                                                                    **}
+{**                           FOREQ2.CON                               **}
+{**                                                                    **}
+{**  SOLVER definition file for Holling Disc Equation at equilibrium   **}
+{**  with two food types.                                              **}
+{**                      Beff=sigma*B1+(1-sigma)*B2                    **}
+{**                      Pstar=1/(1+TauE*Vs*Beff)                      **}
+{**     UT=U1+U2    U1=Pstar*sigma*Vs*B1   U2=Pstar*(1-sigma)*Vs*B2    **}
+{**                                                                    **}
+{**   The model has one "fixed" parameter (Vs=1.0) and three variable  **}
+{**   parameters TauE=C[1], sigma=C[2] and B2=C[3]. The biomass        **}
+{**   abundance of food type 1, B1, is set equal to time as an         **}
+{**   artifice for easy generation of functional response curves       **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 18/2/95    **}
+{************************************************************************}
+
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 3;
+       NoofPltVar   = 3;
+       NoofCoeffs   = 3;
+       RingBufLen   = 0;
+
+

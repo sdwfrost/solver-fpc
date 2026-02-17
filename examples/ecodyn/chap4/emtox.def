@@ -1,0 +1,44 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                  EMTOX.DEF                           *}
+{*                                                                      *}
+{*              SOLVER definition file for growth-toxicant model        *}
+{*                                                                      *}
+{************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR I_S:SVEC; Coeffs:CVEC );
+BEGIN I_S[1]:=5; I_S[2]:=10;
+END;
+
+
+
+PROCEDURE Get_Gradient(VAR G:SVEC; S:SVEC; C:CVEC; t:DOUBLE );
+var Cin,L,dCindt,dLda,k1,nLmax,nmu:double;
+
+BEGIN L:=S[1]; Cin:=S[2]; k1:=C[1];
+      nLmax:=Lmax*sqr(Ktox/(Ktox+Cin));
+      nmu:=mu*(1+Cin/Ktox);
+      dLda:=(nmu/3)*(nLmax-L);
+      dCindt :=(1/L)*(k1*Cenv-3*Cin*dLda);
+      G[1]:=dLda;
+      G[2]:=dCindt;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; C:CVEC; t:DOUBLE );
+var L,Cin:double;
+BEGIN L:=CS[1]; Cin:=CS[2];
+      with memo
+      do begin opt[1]:=L; plt[1]:=L; his[1]:=0.0;
+               opt[2]:=Cin; plt[2]:=Cin;
+         end;
+END;

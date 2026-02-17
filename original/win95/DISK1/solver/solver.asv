@@ -1,0 +1,602 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                        Program Template SOLVER                           *}
+{*                                                                          *}
+{*                       Adaptive Time-Step Version                         *}
+{*                                                                          *}
+{*   Solves User-Defined Coupled, Non-Linear, Delay Differential Equations  *}
+{*                              SUN X11 Version                             *}
+{*                                                                          *}
+{*      Revision: 4.41X                          Last Revised: 26/3/92      *}
+{*      Author: W. S. C. Gurney                  Revised by: WSCG           *}
+{*                                                                          *}
+{*      Copyright 1991,92 :      STAMS                                      *}
+{*                               Strathclyde University                     *}
+{*                               GLASGOW G1 1XH, Scotland, U.K.             *}
+{*                                                                          *}
+{****************************************************************************}
+
+program SOLVER(input,output);
+
+{****************************************************************************}
+{*      Various service routines - mainly graphics, screen and file IO      *}
+{****************************************************************************}
+
+(*!*)
+(****Note the order of these files this has allowed the use of the MsWinlib
+     Function CloseWindow because it is declared after WinProcs. This technique
+     could maybe be used to allow DrawRectangle to be called Rectangle*)
+
+
+USES TurboP,WinProcs,MSWinLib,PlotLib,MxFiler,WinTypes;
+
+{*****************************************************************************}
+{*                       User Constant Definitions                           *}
+{*****************************************************************************}
+
+{$I solvcons.inc}
+
+{*****************************************************************************}
+{*                        Global Type Definitions                            *}
+{*****************************************************************************}
+
+TYPE StNo = 1..NoofStaVar;   SVEC = ARRAY[StNo] OF DOUBLE;
+     HsNo = 1..NoofHisVar;   HVEC = ARRAY[HsNo] OF DOUBLE;
+     OpNo = 1..NoofOptVar;   OVEC = ARRAY[OpNo] OF DOUBLE;
+     PlNo = 1..NoofPltVar;   PVEC = ARRAY[PlNo] OF DOUBLE;
+     CfNo = 1..NoofCoeffs;   CVEC = ARRAY[CfNo] OF DOUBLE;
+
+     DispType = (TimePlot,PhasePlot,VectorPlot);
+
+     MPAD = RECORD   his:HVEC;  opt:OVEC;  plt:PVEC  END;
+     CREC = RECORD DispMode:DispType; EvenOP,EraseLastDist:BOOLEAN;
+		   Xmx,Xmn,Ymx,Ymn:ARRAY[DispType] OF DOUBLE;
+		   tmax,tmin,tincr,MaxLag,acc,OPInterval,Tslop:DOUBLE;
+		   MaxMult,VmImn,VmImx,OpInt:INTEGER; LstTimeLabel:DOUBLE;
+	    END;
+
+     PntVec = RECORD S:ARRAY[StNo] OF ScreenPoint;
+		     M:ARRAY[PlNo] OF ScreenPoint;
+	      END;
+     DtaVec = RECORD S:ARRAY[StNo] OF DataPoint;
+		     M:ARRAY[PlNo] OF DataPoint;
+	      END;
+
+     EvalPntType = (IncStart,IncCenter,IncEnd);
+     IncInfoRec  = RECORD TimeStep:DOUBLE;  EvalPnt:EvalPntType; END;
+
+
+
+
+{*****************************************************************************}
+{*     Forward declarations of PastValue, PastTime, Maturation and Abort     *}
+{*     for use in SOLVDEFS.INC ,RINGBUF.SLV and SOLVCOM.SLV                  *}
+{*****************************************************************************}
+
+FUNCTION PastValue( Vn:HsNo; PastTime:DOUBLE) : DOUBLE;               FORWARD;
+FUNCTION PastTime( Vn:HsNo; Qtarg:DOUBLE ) : DOUBLE;                  FORWARD;
+FUNCTION Maturation( Rcol,Dcol:HsNo; TrL,TrH,DmL,DmH:DOUBLE ):DOUBLE; FORWARD;
+PROCEDURE Abort( m:STRING );                                          FORWARD;
+
+
+
+{****************************************************************************}
+{*                            Global Variables                              *}
+{****************************************************************************}
+
+VAR Time,Err,CurInc,TnextOP                     : DOUBLE;
+    opcount,CurMult,guard,OutMult               : INTEGER;
+    FileRow                                     : LONGINT;
+    MfileName,TfileName                         : STRING;
+    CalParams                                   : CREC;
+    ok,mopen,topen,newcalc,newinit              : BOOLEAN;
+    done,cont                                   : BOOLEAN;
+    NoScales                                    : ARRAY[DispType] OF BOOLEAN;
+    mxf                                         : MxFilid;
+    txf                                         : text;
+    coeffs                                      : CVEC;
+    state,NS1,NS2,grad,initstate,template       : SVEC;
+    L_P                                         : PntVec;
+    memo,lastmemo,midmemo                       : MPAD;
+    plotmap                                     : PlotInfo;
+    CurIncInfo                                  : IncInfoRec;
+    CurDispMode                                 : DispType;
+    OpWin                                       : WinRec;
+
+
+
+
+
+{****************************************************************************}
+{*                      User Problem Definitions                            *}
+{****************************************************************************}
+
+{$I solvdefs.inc}
+
+{****************************************************************************}
+{*                        Integrator Definition                             *}
+{****************************************************************************}
+
+{$I solvint.slv}
+
+
+{****************************************************************************}
+{*               Procedures common to all SOLVER Variants                   *}
+{****************************************************************************}
+
+{$I solvcom.slv}
+
+{****************************************************************************}
+{*                     Ring Buffer Service Routines                         *}
+{****************************************************************************}
+
+{$I ringbuf.slv}
+
+
+
+
+{*****************************************************************************}
+{*               Procedures and Functions special to SOLVER.ASV              *}
+{*****************************************************************************}
+
+
+
+
+
+PROCEDURE WriteLogo( VAR BoxBot:INTEGER );
+
+VAR BoxWd,BoxHt,BoxCentX,BoxCentY,BoxTop,BoxLt,BoxRt:INTEGER;
+    MesY,BannerX,BannerY                            :INTEGER;
+    NormFont:FontID; NormBgd,NormFgd:ColorID;  Os:STRING;
+
+BEGIN OpWin.CenterMessages:=TRUE;
+      OpWin.BoxMessages:=FALSE;
+      SaveCurFont(OpWin,NormFont);
+      SetFont(OpWin,BannerFont);
+      NormFgd:=OpWin.Fgd; NormBgd:=OpWin.Bgd;
+      IF BnrChrHt=0
+        THEN BnrChrHt:=TextHeight('ABCDEFGHIJKLMNOPQRSTUVWXYZ',OpWin);
+      BoxWd:=ROUND( 2.0*TextWidth('SOLVER', OpWin ) );
+      BoxHt:=ROUND( 4.0*BnrChrHt );
+      BoxCentX:=OpWin.MaxWidth DIV 2;
+      BoxCentY:=ROUND( 0.2*OpWin.MaxHeight );
+      BoxTop:=BoxCentY-(BoxHt DIV 2);
+      BoxBot:=BoxTop+BoxHt;
+      BoxLt:=BoxCentX-(BoxWd DIV 2 );
+      BoxRt:=BoxLt+BoxWd;
+      BannerX:=BoxCentX;
+      BannerY:=BoxTop+ROUND(1.0*BnrChrHt);
+
+      SetColor(OpWin,OpWin.MsgFillColor);
+      FillRectangle(OpWin,BoxLt,BoxTop,BoxRt,BoxBot);
+      SetColor(OpWin,OpWin.MsgBdrColor);
+      DrawRectangle(OpWin,BoxLt,BoxTop,BoxRt,BoxBot);
+      SetColor(OpWin,NormFgd);
+      DisplayMessage(OpWin,'SOLVER',BannerX,BannerY);
+      SetFont(OpWin,NormFont);
+      MesY:=BannerY+ROUND(1.0*BnrChrHt);
+      DisplayMessage(OpWin,Version,BannerX,MesY);
+      MesY:=BoxBot - ROUND(1.5*NrmChrHt);   
+      DisplayMessage(OpWin,'Adaptive Time-Step Version',BannerX,MesY);
+
+      OpWin.MsgFillColor:=NormBgd;
+
+      Os:='Integrator: '+method;
+      {MesY:=BoxBot+ROUND(1.5*NrmChrHt);}
+      MesY:=BoxBot+ROUND(1.0*NrmChrHt);  {Sun->PC}
+      DisplayMessage(OpWin,Os,BannerX,MesY);
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PROCEDURE WriteConsts( BoxBot:INTEGER );
+
+VAR MesY,MesX,Cx1,Cx2,Cx3,Cx4,Cx5:INTEGER;    Os:STRING;
+
+BEGIN {MesY:=BoxBot+ROUND(6.0*NrmChrHt);}
+      MesY:=BoxBot+ROUND(3.0*NrmChrHt);     {Sun->PC}
+      MesX:=OpWin.MaxWidth DIV 2;
+      OpWin.BoxMessages:=TRUE;
+      DisplayMessage(OpWin,'CURRENT CONSTANTS',MesX,MesY);
+      OpWin.BoxMessages:=FALSE;
+      Cx1:=OpWin.MaxWidth DIV 5; Cx2:=MesX;
+      Cx3:=OpWin.MaxWidth-Cx1;
+      MesY:=MesY+ROUND(2.5*NrmChrHt);
+      IntegerToString(NoofStaVar,Os); Os:='NoOfStaVar = '+Os;
+      DisplayMessage(OpWin,Os,Cx1,MesY);
+      IntegerToString(NoofHisVar,Os); Os:='NoOfHisVar = '+Os;
+      DisplayMessage(OpWin,Os,Cx2,MesY);
+      IntegerToString(NoofOptVar,Os); Os:='NoOfOptVar = '+Os;
+      DisplayMessage(OpWin,Os,Cx3,MesY);
+      Cx4:=(Cx1+Cx2) DIV 2;  Cx5:=(Cx2+Cx3) DIV 2;
+      MesY:=MesY+ROUND(1.5*NrmChrHt);
+      IntegerToString(NoofCoeffs,Os); Os:='NoOfCoeffs = '+Os;
+      DisplayMessage(OpWin,Os,Cx4,MesY);
+      IntegerToString(RingBufLen,Os); Os:='RingBufLen = '+Os;
+      DisplayMessage(OpWin,Os,Cx5,MesY);
+
+      OpWin.CenterMessages:=TRUE;
+      MesY:=OpWin.MaxHeight - LineHt;
+      DisplayMessage(OpWin,'Copyright 1991-96  STAMS,Glasgow',MesX,MesY);
+END;
+
+
+
+
+PROCEDURE TITLEPAGE( VAR mf,tf:STRING;  VAR mfo,tfo:BOOLEAN );
+
+VAR okay:BOOLEAN; B:WinSetRec; BoxBot,Lh:INTEGER; NrmBgd:ColorID;
+
+BEGIN NrmBgd:=OpWin.Bgd;
+      Clear(OpWin);           SaveState(OpWin,B);
+      WriteLogo(BoxBot);      WriteConsts(BoxBot);
+      WITH OpWin
+      DO REPEAT MsgFillColor:=NrmBgd;   BoxMessages:=FALSE;
+                OpenResultsFile(mf,mfo);
+                OpenParamFile(tf,tfo);
+                CenterMessages:=TRUE;   MsgFillColor:=B.Mfill;
+                BoxMessages:=TRUE;      NullStart:=TRUE;
+                EraseOnExit:=TRUE;     {Sun->PC}
+                GetBoolean(OpWin,okay,'Files OK ',WinCenX,LqY);
+                IF (NOT okay) THEN
+                BEGIN IF mfo THEN BEGIN CloseMX(mxf); mfo:=FALSE; END;
+                      IF tfo THEN BEGIN close(txf); tfo:=FALSE;   END;
+                END;
+                NullStart:=FALSE;
+      UNTIL okay;
+      RestoreState(OpWin,B);
+      Clear(OpWin);
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+PROCEDURE GETCALPARAMS( VAR Cp:CREC );
+
+CONST RC_Ch=35;
+VAR mti:DOUBLE; B:WinSetRec; RcX,LineY:INTEGER;
+    Os,Ms,Ns:STRING; NrmBgd:ColorID; OK,EntryNullStart:BOOLEAN;
+
+BEGIN SaveState(OpWin,B);
+      WITH OpWin,Cp
+      DO BEGIN NrmBgd:=Bgd;            EntryNullStart:=NullStart;
+               MsgFillColor:=NrmBgd;   EraseOnExit:=FALSE;
+               LineY:=ROUND(NrmChrHt*2.0);
+               RcX:=MaxWidth - RC_Ch*NrmChrWd;
+               BoxMessages:=TRUE;      CenterMessages:=TRUE;
+               Os:='CALCULATION PARAMETERS';
+               DisplayMessage(OpWin,Os,WinCenX,LineY);
+               BoxMessages:=FALSE;     CenterMessages:=FALSE;
+               LineY:=LineY+ROUND(NrmChrHt*3.0);
+               NullStart:=FALSE;
+               Os:='Start at time    = ';
+               GetReal(OpWin,tmin,6,Os,LmX,LineY);
+               NullStart:=EntryNullStart;
+               IF NOT EntryNullStart THEN tmax:=tmax+0.5*tincr;
+               Os:='Stop at time     = ';
+               REPEAT GetReal(OpWin,tmax,6,Os,RcX,LineY);
+                      IF EntryNullStart THEN OK:=(tmax>tmin)
+                                        ELSE OK:=(tmax>(tmin+tincr));
+               UNTIL OK;
+               LineY:=LineY+LineHt;
+	       NullStart:=FALSE;
+               Os:='Minimum timestep = ';
+               REPEAT GetReal( OpWin,tincr,6,Os,LmX,LineY);
+                      IF tincr<=0.0 THEN Beep;
+               UNTIL tincr>0.0;
+               tmax:=tmax-0.5*tincr;
+               NullStart:=FALSE;    Os:='Maximum timestep = ';
+               mti:=MaxMult*tincr;  EraseOnExit:=TRUE;
+               REPEAT GetReal( OpWin,mti,6,Os,RcX,LineY );
+                      MaxMult:=ROUND(mti/tincr); mti:=MaxMult*tincr;
+                      RealToString(mti,6,Ns);
+                      WHILE Length(Ns)<14 DO Ns:=Ns+' ';
+                      Ns:=Os+Ns;
+                      DisplayMessage(OpWin,Ns,RcX,LineY);
+                      IF MaxMult<1 THEN Beep;
+               UNTIL MaxMult>1;
+               LineY:=LineY+LineHt;   NullStart:=FALSE;
+               EraseOnExit:=FALSE;    Os:='Output Interval  = ';
+	       OPInterval:=tmax/OutMult;
+	       OPInterval:=tincr*ROUND(OPInterval/tincr);
+               GetReal(OpWin,OPInterval,6,Os,LmX,LineY);
+               OPInterval:=tincr*ROUND(OPInterval/tincr);
+               EvenOP:=(OPInterval>0.0);
+	       IF EvenOP THEN OutMult:=ROUND(tmax/OPInterval)
+			 ELSE OutMult:=ROUND(tmax/tincr);
+               IF EvenOP THEN RealToString(OPInterval,6,Ns)
+                         ELSE Ns:='step length';
+               WHILE Length(Ns)<14 DO Ns:=Ns+' ';
+               Ns:=Os+Ns;
+               DisplayMessage(OpWin,Ns,LmX,LineY);
+               Os:='Tolerable error  = ';
+               REPEAT GetReal(OpWin,acc,6,Os,RcX,LineY);
+                      IF acc<=0.0 THEN Beep;
+               UNTIL acc>0.0;
+         END;
+         Cp.Tslop:=0.1*Cp.tincr;  RestoreState(OpWin,B);
+END;
+
+
+
+
+PROCEDURE ALLTOFILE( VAR ca:CVEC; VAR cp:CREC );
+
+VAR cn:INTEGER; OS,N1,N2,N3,N4,N5,N6:STRING;
+
+BEGIN IntegerToString(NoofStaVar,N1);  IntegerToString(NoofHisVar,N2);
+      IntegerToString(NoofOptVar,N3);  IntegerToString(NoofPltVar,N4);
+      IntegerToString(NoofCoeffs,N5);  IntegerToString(RingBufLen,N6);
+      WRITELN(txf); WRITELN(txf); WRITELN(txf);  WRITELN(txf);
+      WRITE(txf,' SOLVER Rev 4.41 (Adaptive TimeStep)');
+      WRITELN(txf);WRITELN(txf);
+      WRITELN(txf,' CONSTANTS'); WRITELN(txf);
+      OS:='  NoOfStaVar='+N1+'     NoOfHisVar='+N2;
+      OS:=OS+'     NoOfOptVar='+N3+'     NoOfPltVar='+N4;
+      WriteLn(txf,OS);  WriteLn(txf);
+      OS:='          NoOfCoeffs='+N5;
+      OS:=OS+'                     RingBufLen='+N6;
+      WriteLn(txf,OS);
+      WRITELN(txf); WRITELN(txf); WRITELN(txf);
+      WRITELN(txf,' CALCULATION PARAMETERS'); WRITELN(txf);
+      WITH cp DO
+      BEGIN RealToString(tincr,6,N1);
+            RealToString(MaxMult*tincr,6,N2);
+            WRITELN(txf,'  Minimum timestep = ',N1);
+            WRITELN(txf,'  Maximum timestep = ',N2);
+            IF EvenOP THEN RealToString(OPInterval,6,N1)
+                      ELSE N1:='step length';
+            RealToString(acc,6,N2);
+            WRITELN(txf,'  Output Interval = ',N1);
+            WRITELN(txf,'  Tolerable error = ',N2);
+      END;
+
+      WRITELN(txf); WRITELN(txf); WRITELN(txf);
+      WRITELN(txf,' COEFFICIENTS'); WRITELN(txf);
+      FOR cn:=1 TO NoofCoeffs DO
+      BEGIN IntegerToString(cn,OS);
+            RealToString(ca[cn],6,N1);
+            OS:='  C['+OS;
+            IF cn<10 THEN OS:=OS+'] = '+N1
+                     ELSE OS:=OS+']= '+N1;
+            WHILE Length(OS)<17 DO OS:=OS+' ';
+            Write(txf,OS);
+            IF ( ( cn MOD 3) = 0 ) THEN WRITELN(txf);
+      END;
+      WRITELN(txf); WRITELN(txf);  WRITELN(txf);  WRITELN(txf);
+      RealToString(cp.tmin,6,N5);
+      WRITE(txf,' RUN: from t = ',N5);
+END;
+
+
+
+
+
+
+
+FUNCTION Send( t,tno,tslop:DOUBLE;  EvnOP:BOOLEAN ):BOOLEAN;
+
+BEGIN IF NOT EvnOP
+	     THEN Send:=TRUE
+             ELSE Send:=( ABS(t-tno) < tslop );
+END;
+
+
+
+
+
+
+
+
+
+
+
+PROCEDURE MakeStep(SI:SVEC;C:CVEC;t,Dt:DOUBLE;VAR SM,SE:SVEC;VAR MxEr:DOUBLE);
+
+CONST Relative_Error_Threshold = 1E-150;
+
+VAR SC,Dev,G,ErSc:SVEC;     HalfInc,ErI:DOUBLE;    i:INTEGER;
+
+BEGIN  HalfInc:=0.5*Dt;
+       GET_AVERAGE_GRAD( G,SI,t,Dt,C );
+       FOR i:=1 TO NoofStaVar DO BEGIN SC[i]:=SI[i]+G[i]*Dt;
+				       ErSc[i]:=ABS(SI[i])+Dt*ABS(G[i]);
+                                 END;
+       GET_AVERAGE_GRAD( G,SI,t,HalfInc,C );
+       FOR i:=1 TO NoofStaVar DO SM[i]:=SI[i]+G[i]*HalfInc;
+       GET_AVERAGE_GRAD( G,SM,t+HalfInc,HalfInc,C );
+       FOR i:=1 TO NoofStaVar DO SE[i]:=SM[i]+G[i]*HalfInc;
+
+       MxEr:=0.0;
+       FOR i:=1 TO NoofStaVar DO BEGIN IF ErSc[i] > Relative_Error_Threshold
+				          THEN ErI:=(ABS(SE[i]-SC[i]))/ErSc[i]
+				          ELSE ErI:=ABS(SE[i]-SC[i]);
+				       IF ErI>MxEr THEN MxEr:=ErI;
+				  END;
+END;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{*****************************************************************************}
+{*                               MAIN PROGRAM                                *}
+{*****************************************************************************}
+
+
+BEGIN InitSolver;
+      WITH CalParams DO BEGIN MaxMult:=100; OutMult:=200; tincr:=0.01; acc:=0.0001; END;
+
+      WITH CalParams DO
+      REPEAT {***************************************************************}
+             {*                        Calculation                          *}
+             {***************************************************************}
+
+             TITLEPAGE( MfileName, TfileName, mopen, topen );
+             done:=FALSE; CalParams.tmin:=0.0;
+             opcount:=0;
+             FileRow:=1;
+
+             REPEAT {*******************************************************}
+                    {*                 Setup Dialog                        *}
+                    {*******************************************************}
+
+                    GETCALPARAMS( CalParams );
+		    GETCOEFFS( coeffs );
+                    WITH CalParams
+		      DO Init_RingBuffer(RingBufLen,HBInfo,tmin,tincr,coeffs);
+                    SET_NULL_STATE( template );
+                    Get_Initial_State( template, coeffs );
+                    DISPLAY_INITIAL_STATE( initstate, template );
+                    state:=initstate;
+		    Time:=CalParams.tmin;
+		    LstTimeLabel:=CalParams.tmin;
+		    OpWin.NullStart:=TRUE; OpWin.CenterMessages:=TRUE;
+                   { GetBoolean( OpWin,ok,'Set up OK ',WinCenX,LqY);}
+                    GetBoolean( OpWin,ok,'Set up OK ',WinCenX,LqY+30); {Sun->PC}
+                    OpWin.NullStart:=FALSE;
+             UNTIL ok;
+             Clear(OpWin);
+             Get_Memo( lastmemo, state, coeffs, Time);
+             WriteHistory( HBInfo, lastmemo, Time );
+             IF mopen THEN FILEOUT( Time, lastmemo, FileRow );
+             IF topen THEN ALLTOFILE( coeffs,CalParams );
+
+
+	     MakeFrame( plotmap, CalParams);
+             FstPlt(CalParams,L_P,lastmemo,state,Time,plotmap);
+
+
+
+
+       {Continued over page}
+
+
+
+
+
+
+
+
+
+
+
+
+
+             {***************************************************************}
+             {*                      Main Integration Loop                  *}
+             {***************************************************************}
+             CurMult:=1; Err:=acc; TnextOP:=tmin+OPInterval;
+
+             WHILE NOT ( done )
+             DO BEGIN guard:=0;
+		      REPEAT guard:=guard+1;
+			     IF Err<( acc*(CurMult/MaxMult)*(CurMult/MaxMult) )
+			     THEN CurMult:=MaxMult
+			     ELSE CurMult:=ROUND(CurMult*sqrt(acc/Err));
+			     IF (CurMult<1) OR (guard>4) THEN CurMult:=1;
+                             CurInc:=CurMult*tincr;
+			     IF EvenOP THEN IF (Time+2*CurInc)>TnextOP
+				            THEN CurInc:=0.5*(TnextOP-Time);
+                             MakeStep(state,coeffs,Time,2*CurInc,NS1,NS2,Err);
+		      UNTIL (Err<acc) OR (guard>5);
+                      state:=NS1; Time:=Time+CurInc;
+                      Get_Memo(midmemo,state,coeffs,Time);
+                      IF Send(Time,TnextOP,Tslop,EvenOP)
+                      THEN BEGIN TnextOP:=TnextOP+OPInterval;
+                                 IF mopen THEN FILEOUT( Time,midmemo,FileRow);
+				 PLOTOUT(CalParams,Time,midmemo,state,L_P,plotmap);
+                           END;
+                      state:=NS2; Time:=Time+CurInc;  opcount:=opcount+1;
+                      Get_Memo(memo,state,coeffs,Time);
+                      IF Send(Time,TnextOP,Tslop,EvenOP)
+                      THEN BEGIN TnextOP:=TnextOP+OPInterval;
+                                 IF mopen THEN FILEOUT( Time,memo,FileRow);
+				 PLOTOUT(CalParams,Time,memo,state,L_P,plotmap);
+                           END;
+                      IF Damaged(OpWin) THEN CopyFromShadow(OpWin);
+                      IF HBInfo.BufLen > 1 THEN
+                         UpDateRingBuffer(HBInfo,lastmemo,midmemo,memo,Time);
+                      IF KeyPressed(OpWin) OR (Time>=tmax)
+                      THEN BEGIN REPORT( Time, FileRow-1, MfileName );
+				 OpWin.NullStart:=TRUE;
+                                 GetBoolean( OpWin, done, CntMsg,CntX,CntY );
+				 done:=NOT done; OpWin.NullStart:=FALSE;
+                                 IF NOT done THEN
+                                 BEGIN EraseMessage(OpWin,RptStr,RptX,RptY);
+                                       tmin:=Time;
+                                       GetNewStopTime(tmax,tmin,tincr,0);
+                                       CHANGEMXFILE( MfileName,FileRow,mopen);
+                                       IF topen THEN
+                                          WRITE(txf,'Run from t = ',tmin:10);
+                                       MakeFrame( plotmap, CalParams);
+                                       FstPlt(CalParams,L_P,memo,state,
+                                                     Time,plotmap);
+                                 END;
+                           END;
+
+                END;
+
+             IF topen THEN close(txf); IF mopen THEN CloseMX(mxf);
+	     OpWin.NullStart:=TRUE;
+             GetBoolean(OpWin,newcalc,'New calculation ',CntX,CntY );
+	     OpWin.NullStart:=FALSE;
+      UNTIL NOT newcalc;
+      CloseWindow(OpWin);
+END.

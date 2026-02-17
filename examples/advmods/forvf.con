@@ -1,0 +1,25 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            FORVF.CON                               **}
+{**                                                                    **}
+{**  SOLVER constant file for Holling disc equation model with         **}
+{**  sinusoidally varying food abundance                               **}
+{**                                                                    **}
+{**                  dp/dt = (1/TauE)*(1-p)-F*Vs*p                     **}
+{**                  F=0.5*Amp*(1+cos(2*pi*t/Tcycle))                  **}
+{**                                                                    **}
+{**  The model has one fixed parameter (Vs=1.0) and three variable     **}
+{**  params: TauE=C[1]  Amp=C[2]  and  Tcycle=C[3]                     **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:17/2/95    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 3;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 3;
+       RingBufLen   = 0;
+
+

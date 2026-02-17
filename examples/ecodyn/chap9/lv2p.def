@@ -1,0 +1,39 @@
+{************************************************************************}
+{**                                                                    **}
+{**                             LV2P.DEF                               **}
+{**                                                                    **}
+{**  Solver definition file for two-linked-patch Lotka-Volterra Model  **}
+{**                                                                    **}
+{************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN   END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; C:CVEC );
+BEGIN   END;
+
+
+
+PROCEDURE Get_Gradient( VAR G:SVEC; S:SVEC; Coeff:CVEC; t:DOUBLE );
+var Ca,Cb,Fa,Fb,alphaA,alphaB,sigma:DOUBLE;
+BEGIN alphaA:=Coeff[1]; alphaB:=Coeff[2]; sigma:=Coeff[3];
+      Ca:=S[2]; Cb:=S[4]; Fa:=S[1]; Fb:=S[3];
+      G[1]:=alphaA*Fa - beta*Ca*Fa;
+      G[2]:=eps*beta*Ca*Fa - delta*Ca + sigma*(Cb-Ca);
+      G[3]:=alphaB*Fb - beta*Cb*Fb;
+      G[4]:=eps*beta*Cb*Fb - delta*Cb +sigma*(Ca-Cb);
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC; C:CVEC; t:DOUBLE );
+
+BEGIN WITH memo DO
+      BEGIN opt[1]:=S[1]; opt[2]:=S[2]; opt[3]:=S[3]; opt[4]:=S[4];
+            plt[1]:=S[2]; plt[2]:=S[4];
+      END;
+END;

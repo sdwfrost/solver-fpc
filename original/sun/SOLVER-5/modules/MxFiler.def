@@ -1,0 +1,197 @@
+{******************************************************************************}
+{*                                                                            *}
+{*                               MxFiler.def                                  *}
+{*                                                                            *}
+{*                      Header Filer for Module MxFiler                       *}
+{*                                                                            *}
+{*  Author:  WSC Gurney                               Last Update: 21/09/95   *}
+{*  Revised: DAJ Middleton                                                    *}
+{*                                                                            *}
+{******************************************************************************}
+
+
+
+
+
+
+
+
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                            Dependencies                                    *}
+{*                                                                            *}
+{******************************************************************************}
+
+#ifndef TurboP_def                      {check if TurboP definitions present   }
+#include "TurboP.def"                   {if not then insert them               }
+#endif
+
+
+
+
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                        Double inclusion check                              *}
+{*                                                                            *}
+{******************************************************************************}
+
+#ifndef MxFiler_def          
+                       {insert definitions only if they're not already present }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                          Missing Entry Flag                                *}
+{*                                                                            *}
+{******************************************************************************}
+
+#ifdef __alpha
+CONST NoEntry =1.1763452657D308;
+#else
+CONST NoEntry =1.1763452657E308;
+#endif
+
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                                MxResult                                    *}
+{*                                                                            *}
+{******************************************************************************}
+{*                                                                            *}
+{*    Global variable used as an error signal; After return from an MxFiler   *}
+{*    routine, MxResult is set as follows:                                    *}
+{*                                                                            *}
+{*                  0     -  No error                                         *}
+{*                  1     -  Null filename passed to Newfile or Connect       *}
+{*                  2     -  Can't create specified file                      *}
+{*                  3     -  Can't open specified file                        *}
+{*                  3     -  File created OK, but can't write to it           *}
+{*                  4     -  File opened OK, but can't read from it           *}
+{*                  5     -  Attempt to close an unopened file                *}
+{*                  6     -  Can't update header record                       *}
+{*                  10    -  Attempt to read from an unopened file            *}
+{*                  11    -  Row or Column outside curent matrix limits       *}
+{*                  12    -  Read from valid file failed                      *}
+{*                  20    -  Attempt to write to an unopened file             *}
+{*                  21    -  Row or column outside allowable matrix limits    *}
+{*                  22    -  Write to a valid file failed                     *}
+{*                                                                            *}
+{******************************************************************************}
+
+FUNCTION MxResult : INTEGER;                              EXTERNAL;
+
+
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                        EXPORTED TYPE DEFINITIONS                           *}
+{*                                                                            *}
+{******************************************************************************}
+
+TYPE MxRec    = RECORD CASE integer OF
+                     0 : (Data:DOUBLE);
+                     1 : (NoOfCols,NoOfRecs:LONGINT);
+                     2 : (S:packed array[1..8] of char);
+                END;
+
+     MxType   = (DoubleType, LongIntType); 
+
+     MxFilid  = RECORD Handle   :PTR;
+                       Name     :STRING;
+                       NoOfCols :LONGINT;
+                       NoOfRecs :LONGINT;
+                       MaxRows  :LONGINT;
+                END;
+
+{******************************************************************************}
+{*                                                                            *}
+{*                         FILE HANDLING ROUTINES                             *}
+{*                                                                            *}
+{******************************************************************************}
+{*                                                                            *}
+{* NewMX      - Make new MxFile "name" with "cols" columns, and connect it to *}
+{*              mxfilid "Id". If "name" contains any U/C characters they are  *}
+{*              forced to L/C. If "name" does not have a ".mx" extension it   *}
+{*              is appended. "name" is returned in its modified form.         *}
+{*              If "name" exists it is overwritten.  Once the physical file   *}
+{*              contains some data it can be read as well as written.         *}
+{*              The routine signals success by returning MxResult set to 0.   *}
+{* OpenMX     - Modify string "name" as described for NewFile. Connect        *}
+{*              mxfilid "Id" to physical file "name" and enable both reading  *}
+{*              and writing. If file opened succesfully returns numbers of    *}
+{*              rows and columns in it via variables "Rows" and "Cols".       *}
+{*              Succesful connection is signaled by seting MxResult=0.        *}
+{* CloseMX    - Update the header of the physical file currently connected to *}
+{*              "Id" to reflect its current contents and then close it.       *}
+{*                                                                            *}
+{******************************************************************************}
+
+PROCEDURE NewMX( VAR Id:MxFilid; VAR name:STRING;  Cols:LONGINT );
+                                                                    EXTERNAL;
+
+PROCEDURE CloseMX( VAR Id:MxFilid );                                EXTERNAL;
+PROCEDURE OpenMX( VAR Id:MxFilid;  VAR name:STRING;  VAR Rows,Cols:LONGINT );
+                                                                    EXTERNAL;
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                     DATA READING AND WRITING ROUTINES                      *}
+{*                                                                            *}
+{******************************************************************************}
+{*                                                                            *}
+{* ReadElement  - Read the element in column "Col" of row "Row" of the MxFile *}
+{*                currently attached to "Id". Return the value found in       *}
+{*                variable "value".  Success is indicated by MxResult=0. If   *}
+{*                a read fails "value" is returned set to NoEntry             *}
+{* WriteElement - Write the value currently held in "value" into the MxFile   *}
+{*                element at row "Row" and column "Col" of the file currently *}
+{*                connected to mxfilid "Id".  Success indicated by MxResult=0 *}
+{*                Now updates header at each write.                           *}
+{******************************************************************************}
+
+PROCEDURE ReadElement(VAR Id:MxFilid; Row,Col:LONGINT; VAR value:DOUBLE );
+                                                                    EXTERNAL;
+
+PROCEDURE WriteElement( VAR Id:MxFilid; Row,Col:LONGINT; value:DOUBLE );
+                                                                    EXTERNAL;
+#ifdef __alpha
+PROCEDURE SwapMxRec(VAR M:VOLATILE MxRec; Kind:MxType);             EXTERNAL;
+#endif
+
+
+{******************************************************************************}
+{*                                                                            *}
+{*                          Set "MxFiler present" flag                        *}
+{*                                                                            *}
+{******************************************************************************}
+
+#define MxFiler_def                       
+#endif                               {end of "skip double inclusion"           }

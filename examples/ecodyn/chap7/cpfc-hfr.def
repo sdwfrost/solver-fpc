@@ -1,0 +1,42 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                                CPFC-HFR.DEF                              *}
+{*                                                                          *}
+{* SOLVER definition file for three-level constant production foodchain     *}
+{* with Holling type II trophic interactions.                               *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeffs:CVEC );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Gradient(VAR G:SVEC; S:SVEC; Co:CVEC; t:DOUBLE );
+var P,H,C,Uh,Uc,Phi,dc:double;
+BEGIN P:=S[1]; H:=S[2]; C:=S[3];  
+      Phi:=Co[1];  dc:=Co[2];
+      Uh:=ah*P/(P+P0); Uc:=ac*H/(H+H0);
+      G[1]:=Phi - dp*P - Uh*H;
+      G[2]:=(Uh-dh)*H -Uc*C;
+      G[3]:=(Uc-dc)*C;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; C:CVEC; t:DOUBLE );
+BEGIN with memo do
+      BEGIN his[1]:=0.0;
+            plt[1]:=CS[1]; plt[2]:=CS[2]; plt[3]:=CS[3];
+            opt[1]:=CS[1]; opt[2]:=CS[2]; opt[3]:=CS[3];
+      END;
+END;

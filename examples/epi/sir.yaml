@@ -1,0 +1,15 @@
+# sir.yaml - SIR compartmental epidemic model
+# dS/dt = -b*S*I, dI/dt = b*S*I - g*I, dR/dt = g*I
+# S(0)=0.99, I(0)=0.01, R(0)=0.0
+results: sir_out.mx
+params: ""
+dt: 0.1
+start_time: 0.0
+output_interval: 0.1
+halt_time: 40.0
+coefficients:
+  - 0.5
+  - 0.25
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 1.0

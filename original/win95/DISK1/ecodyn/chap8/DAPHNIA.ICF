@@ -1,0 +1,49 @@
+{************************************************************************}
+{*                                                                      *}
+{*                             DAPHNIA.ICF                              *}
+{*                                                                      *}
+{*  ITERATOR definition for the Kooijman-Metz Daphnia Population Model  *}
+{*  with age and density independent mortality.                         *}
+{*                                                                      *}
+{*  State Variables: S[1]...........S[NoAgeClass] <---- Length at age   *}
+{*                   S[NoAgeClass]..S[NoStaVar]   <--- Number at age    *}
+{*                                                                      *}
+{*  Coefficients: C[1] <---- Theta (Resource supply rate)               *}
+{*                C[2] <---- Rho   (Relative offspring cost)            *}
+{*                C[3] <---- Lm    (Length at maturity)                 *}
+{*                                                                      *}
+{*  Outputs(Screen): plt[1] <----- Number of juveniles                  *}
+{*                   plt[2] <----- Number of adults                     *}
+{*         (File):   opt[1] <----- Number of juveniles                  *}
+{*                   opt[2] <----- Number of adults                     *}
+{*                   opt[3] <----- F/Fh - food abundance/ half sat val  *}
+{*                                                                      *}
+{*  Constants: Lr (0.6mm)      <----- Length of a newborn               *}
+{*             Mu (0.1 1/day)  <----- Weight specific maintenance cost  *}
+{*             Kappa (0.2)     <----- Fraction to growth + maintenance  *}
+{*             Eps   (0.5)     <----- Assimilation efficiency           *}
+{*             Alpha (4)       <----- Max Uptake Rate Prop Const        *}
+{*             S               <----- Age Class Survival                *}
+{*             Nzero           <----- Initial age-class size            *}
+{*                                                                      *}      
+{************************************************************************}
+
+
+CONST  DeltaA       = 1;                 {days}
+       NoAgeClass   = 80 DIV DeltaA;
+       NoofStaVar   = 2*NoAgeClass;
+       NoofHisVar   = 1;
+       NoofOptVar   = 3;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 3;                 {FoodSupplyRate, Rho, Lm}
+       RingBufLen   = 0;
+
+
+       Lr    =0.6;                       {mm     }
+       Mu    =0.1;                       {per day}
+       Kappa =0.2;
+       Eps   =0.5;
+       Alpha =4.0;
+       S     =0.96;
+       Nzero =0.02;
+

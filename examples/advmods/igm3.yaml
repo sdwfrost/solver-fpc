@@ -1,0 +1,14 @@
+# igm3.yaml - Individual growth model (A proportional to L^3)
+# C[1]=F/Fh
+# Initial state set by Get_Initial_State (W=0.01)
+results: igm3_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.1
+halt_time: 10.0
+coefficients:
+  - 2.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 1.2

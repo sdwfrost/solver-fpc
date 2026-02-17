@@ -1,0 +1,30 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                  FORAGD.CON                          *}
+{*                                                                      *}
+{*               SOLVER constant file for Holling Disc model            *}
+{*                                                                      *}
+{* State Variables : S[1] <--- Ns   Number of 'searchers'               *}
+{*                                                                      *}
+{* Coefficients    : C[1] <--- f    Food density                        *}
+{*                                                                      *}
+{* Outputs(file)   : opt[1]<-- Ns                                       *}
+{*        (screen) : plt[1]<-- W                                        *}
+{*                   plt[2]<-- Ns                                       *}
+{*                                                                      *}
+{* Constants       : N  (100)     Total population numbers              *}
+{*                   tau  (1)     Handling time                         *}
+{*                   Vs   (1)     Search volume                         *}
+{*                                                                      *}
+{************************************************************************}
+
+CONST  NoofStaVar   = 1;
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 1;
+       RingBufLen   = 0;
+
+       N    =100;
+       tau    =1;
+       Vs     =1;

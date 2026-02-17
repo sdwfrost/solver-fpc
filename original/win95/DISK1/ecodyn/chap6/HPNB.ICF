@@ -1,0 +1,34 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                                  HPNB.ICF                                 *}
+{*                                                                           *}
+{*      ITERATOR constant file for Nicholson-Bailey host-parasitoid model    *}
+{*                                                                           *}
+{*   State Variables:    S[1] <--- Host population, H                        *}
+{*                       S[2] <--- Parasitoid population, P                  *}
+{*                                                                           *}
+{*   Coefficients   :    C[1] <--- Host larvae production, R                 *}
+{*                                                                           *}
+{*   Outputs (Screen):   plt[1] <-- H(t)                                     *}
+{*                       plt[2] <-- P(t)                                     *}
+{*            (File) :   opt[1] <-- H(t)                                     *}
+{*                       opt[2] <-- P(t)                                     *}
+{*                                                                           *}
+{*   Constants       :   alpha (0.1)   Death due to parasitism               *}
+{*                                                                           *}
+{*   Note   :   With the given parameters and with R = 2 or 3, run the model *}
+{*                 for up to t=30.  After this, due to exponential growth    *}
+{*                 the host population may become so large that iterator     *}
+{*                 crashes.                                                  *}
+{*                                                                           *}
+{*****************************************************************************}
+
+CONST NoofStaVar   = 2;
+      NoofHisVar   = 1;
+      NoofOptVar   = 2;
+      NoofPltVar   = 2;
+      NoofCoeffs   = 1;
+      RingBufLen   = 0;
+
+
+      alpha   = 0.1;

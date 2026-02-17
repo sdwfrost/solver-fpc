@@ -1,0 +1,14 @@
+# ebt1.yaml - Cohort-based population model (Ch.8)
+# C[1]=aM (maturation age)
+# Initial state set by Get_Initial_State (151 state variables)
+results: ebt1_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.1
+halt_time: 50.0
+coefficients:
+  - 5.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 10.0

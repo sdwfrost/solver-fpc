@@ -1,0 +1,23 @@
+{************************************************************************}
+{**                                                                    **}
+{**                              LF-MMP.CON                            **}
+{**                                                                    **}
+{**   Constant file for PP model with logistic prey & type 1 predator  **}
+{**   dF/dt = rF(1-F/K) - U(F)E                    dE/dt = U(F)E - mE  **}
+{**                                                                    **}
+{**   where U(F) = Imax/(1+F0/F)                                       **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:25/12/92   **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 2;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 3;
+       RingBufLen   = 0;
+
+       r    =1.0;                {prey growth rate}
+       F0   =1.0;                {half saturation food abundance}

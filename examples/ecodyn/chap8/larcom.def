@@ -1,0 +1,52 @@
+{************************************************************************}
+{**                                                                    **}
+{**                           LARCOM.DEF                               **}
+{**                                                                    **}
+{**         Solver definition for larval competition model             **}
+{**                                                                    **}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR H:HVEC; C:CVEC; time:DOUBLE );
+VAR tauS,AdS,Ls,Beta,DeltaL,DeltaA:DOUBLE;
+BEGIN Beta:=C[1]; DeltaL:=C[2]; DeltaA:=C[3];
+      tauS:=(1/DeltaL)*ln(Beta/DeltaA);
+      Ls:=Theta*tauS;
+      AdS:=DeltaL*Ls/(Beta-DeltaA);
+      H[L]:=Ls; H[A]:=AdS;
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR I_St:SVEC; C:CVEC );
+VAR  tauS,Ls,AdS,Beta,Imp,DeltaL,DeltaA:DOUBLE;
+BEGIN Beta:=C[1]; DeltaL:=C[2]; DeltaA:=C[3]; Imp:=1+C[4];
+      tauS:=(1/DeltaL)*ln(Beta/DeltaA);
+      Ls:=Theta*tauS;
+      AdS:=DeltaL*Ls/(Beta-DeltaA);
+      I_St[L]:=Ls; I_St[tau]:=tauS; I_St[A]:=Imp*AdS;
+END;
+
+
+
+PROCEDURE Get_Gradient( VAR G:SVEC; S:SVEC; C:CVEC; t:DOUBLE );
+VAR Ld,Ad,Tr,M,Beta,DeltaL,DeltaA:DOUBLE;
+BEGIN Beta:=C[1]; DeltaL:=C[2]; DeltaA:=C[3];
+      Tr:=t-S[tau];
+      Ld:=PastValue(L,Tr);  Ad:=PastValue(A,Tr);
+      M:=(Beta*Ad*Ld/S[L])*exp(-DeltaL*S[tau]);
+      G[L]   := Beta*S[A] - DeltaL*S[L] - M;
+      G[A]   := M - DeltaA*S[A];
+      G[tau] := 1- Ld/S[L];
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; S:SVEC; C:CVEC; t:DOUBLE );
+BEGIN WITH memo DO
+      BEGIN his[L]:=S[L];  his[A]:=S[A];
+            opt[1]:=S[L];  opt[2]:=S[A]; opt[3]:=S[tau];
+            plt[1]:=S[L];  plt[2]:=5*S[A];
+      END;
+END;
+

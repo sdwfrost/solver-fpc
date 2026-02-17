@@ -1,0 +1,16 @@
+# foreq2.yaml - Holling disc with two food types
+# C[1]=TauE, C[2]=sigma, C[3]=B2
+# Initial state set by Get_Initial_State (p=1.0)
+results: foreq2_out.mx
+params: ""
+dt: 0.01
+start_time: 0.0
+output_interval: 0.05
+halt_time: 5.0
+coefficients:
+  - 1.0
+  - 0.5
+  - 2.0
+display_mode: T
+ordinate_min: 0.0
+ordinate_max: 1.2

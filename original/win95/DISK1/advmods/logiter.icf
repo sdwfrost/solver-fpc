@@ -1,0 +1,18 @@
+{************************************************************************}
+{*                                                                      *}
+{*                            LOGITER.ICF                               *}
+{*                                                                      *}
+{*   ITERATOR constant file for exact logistic difference equ. model    *}
+{*                 Nt+d = Nt.K/( Nt+ (K-Nt)exp-r.d );                   *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 2;    {C[1]=r.deltaT;   C[2]=K}
+       RingBufLen   = 0;
+
+

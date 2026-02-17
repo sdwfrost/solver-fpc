@@ -1,0 +1,34 @@
+{************************************************************************}
+{*                                                                      *}
+{*                              AGE1.ICF                                *}
+{*                                                                      *}
+{*                       ITERATOR constant file                         *}
+{*                                                                      *}
+{*    State Variables: S[1]...S[100]  --->  n0,t ..... n100,t           *}
+{*    Coeffs                    C[1]  --->  R (recruitment rate       ) *}
+{*                              C[2]  --->  p (power in mortality func) *}
+{*                                                                      *}
+{*    Constants                A0=50  --->  1/e point in mortality func *}
+{*                                                                      *}
+{*    Output:          TotPop = current total population                *} 
+{*                                                                      *}
+{*    Notes 1) The calculation is initialised with a square pulse of    *}
+{*             individuals aged between 40 and 60.                      *}
+{*          2) the parameter p is rounded to and integer which  is then *}
+{*             used to calculate an age-class survival approporiate to  *}
+{*             a survival to age a describied by a Wiebull distribution *}
+{*             of order p - S(a) = exp( -(a/A0)^p ).                    *}
+{*          3) Clearly p must not be negative.                          *}
+{*          4) Values of p>10 may well produce numerical difficulty     *}
+{*                                                                      *}                             
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 100;
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 2;    
+       RingBufLen   = 0;
+
+       A0=50;  

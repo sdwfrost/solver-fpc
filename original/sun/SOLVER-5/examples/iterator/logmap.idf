@@ -1,0 +1,40 @@
+{************************************************************************}
+{*                                                                      *}
+{*                              LOGMAP.IDF                              *}
+{*                                                                      *}
+{*             Iterator definition file for Logistic map model          *}
+{*                            Xn+1 = R Xn(1-Xn)                         *}
+{*                                                                      *}
+{*                                                                      *}
+{*                                                                      *}
+{************************************************************************}
+
+CONST R=1;
+
+PROCEDURE Get_History( VAR History:HVEC; Coeff:CVEC; time:LONGINT );
+BEGIN History[1]:=0.0;
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeff:CVEC );
+BEGIN
+END;
+
+
+PROCEDURE Get_Next( VAR NextValue:SVEC; CurState:SVEC;
+                                              Coeffs:CVEC; time:LONGINT );
+
+BEGIN NextValue[1]:=Coeffs[R]*CurState[1]*(1.0-CurState[1]);
+END;
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CurState:SVEC;
+                                               Coeff:CVEC; time:LONGINT );
+
+BEGIN WITH memo DO
+      BEGIN his[1]:=0.0;
+            plt[1]:=CurState[1];
+            opt[1]:=CurState[1];
+      END;
+END;

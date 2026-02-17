@@ -1,0 +1,19 @@
+{************************************************************************}
+{**                                                                    **}
+{**                           LOGMAP.CON                               **}
+{**                                                                    **}
+{**       Constant file for solver implementation of logistic map      **}
+{**                       Xt+1 = r.Xt.(1-Xt)                           **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:2/1/93     **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 1;
+       RingBufLen   = 0;
+

@@ -1,0 +1,42 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                  DAFIND.CON                          *}
+{*                                                                      *}
+{*               SOLVER constant file for growth-reproduction           *}
+{*                  model with type II functional response              *}
+{*                   & allocation of assimilate to reproduction         *}
+{*                                                                      *}
+{* State Variables : S[1] <--- W   Carbon weight of individual          *}
+{*                   S[2] <--- Wg  Gonad weight                         *}
+{*                                                                      *}
+{* Coefficients    : C[1] <--- thetaA Fractional allocation of          *}
+{*                                           assimilate                 *}
+{*                   C[2] <--- ro_roh Food carbon density over 1/2      *}
+{                     			saturation density              *}
+{*                                                                      *}
+{* Outputs(file)   : opt[1]<-- W                                        *}
+{*                   opt[2]<-- Wg					*}
+{*                   opt[3]<-- beta  Fecundity				*}
+{*        (screen) : plt[1]<-- W                                        *}
+{*                   plt[2]<-- Wg                                       *}
+{*                   plt[3]<-- beta					*}
+{*                                                                      *}
+{* Constants       : Wgm  (0.2)   Gonad weight threshold                *}
+{*                   Xiw  (1)     Constant of proportionality           *}
+{*                   mu   (0.2)   Search volume                         *}
+{*                   wb   (1)     Units of carbon per offspring         *}
+{*                                                                      *}
+{************************************************************************}
+
+CONST  NoofStaVar   = 2;
+       NoofHisVar   = 1;
+       NoofOptVar   = 3;
+       NoofPltVar   = 3;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;
+
+
+       Wgm    =0.2;
+       Xiw    =1;
+       mu     =0.2;
+       wb     =1;

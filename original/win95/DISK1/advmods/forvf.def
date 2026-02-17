@@ -1,0 +1,60 @@
+{************************************************************************}
+{**                                                                    **}
+{**                           FORVF.DEF                                **}
+{**                                                                    **}
+{**  SOLVER constant file for Holling disc equation model with         **}
+{**  sinusoidally varying food abundance                               **}
+{**                                                                    **}
+{**                  dp/dt = (1/TauE)*(1-p)-F*Vs*p                     **}
+{**                  F=0.5*Amp*(1+cos(2*pi*t/Tcycle))                  **}
+{**                                                                    **}
+{**  The model has one fixed parameter (Vs=1.0) and three variable     **}
+{**  params: TauE=C[1]  Amp=C[2]  and  Tcycle=C[3]                     **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 17/2/95    **}
+{************************************************************************}
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN  {no history to initialise - do nothing}
+END;
+
+PROCEDURE Get_Initial_State( Var Initial_State:SVEC; Coeffs:CVEC );
+BEGIN  Initial_State[1]:=1.0;
+END;
+
+
+
+
+PROCEDURE Get_Gradient(VAR Gradient:SVEC;State:SVEC;Coeffs:CVEC;t:DOUBLE);
+
+VAR p,dpdt,tauE,Vs,F,Amp,Tcycle:DOUBLE;
+
+BEGIN  TauE:=Coeffs[1]; Amp:=Coeffs[2];  Tcycle:=Coeffs[3];  
+       p:=State[1]; Vs:=1.0;  
+       F:=0.5*Amp*(1.0+cos(2*pi*T/Tcycle)); 
+       
+       dpdt:=(1/TauE)*(1-p)-F*Vs*p;
+       
+       Gradient[1]:=dpdt;
+END;
+
+
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; State:SVEC; Coeffs:CVEC; t:DOUBLE );
+
+VAR p,Vs,F,U,Amp,Tcycle:DOUBLE;
+
+BEGIN p:=State[1]; Amp:=Coeffs[2];  Tcycle:=Coeffs[3];
+      F:=0.5*Amp*(1.0+cos(2*pi*T/Tcycle)); Vs:=1.0;
+      U:=F*Vs*p;
+      WITH memo DO
+      BEGIN Opt[1]:=F; Opt[2]:=U; Opt[3]:=p;
+            Plt[1]:=F; Plt[2]:=U;
+            His[1]:=0.0;         {this doesnt do anything in the model  }
+                                 {but it avoids an uninitialied variable}  
+      END;
+END;
+

@@ -1,0 +1,60 @@
+{************************************************************************}
+{*                                                                      *}
+{*                             EXPGRO.IDF                               *}
+{*                                                                      *}
+{*                      ITERATOR definition file                        *}
+{*                                                                      *}
+{************************************************************************}
+VAR m:integer;
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeff:CVEC; time:LONGINT );
+BEGIN END;
+
+
+PROCEDURE Get_Initial_State( VAR I_St:SVEC; Coeff:CVEC );
+VAR i:INTEGER; gamma:DOUBLE;
+BEGIN gamma:=1; m:=ROUND(Coeff[2]);
+      I_St[1]:=N0;
+      I_St[1+NoofAgeClass]:=wR;
+      FOR i:=2 TO NoofAgeClass
+      DO BEGIN I_St[i]:=Xi0*I_St[i-1];
+               IF i<m THEN I_St[i+NoofAgeClass]:=gamma*I_St[i+NoofAgeClass-1]
+                      ELSE I_St[i+NoofAgeClass]:=I_St[i+NoofAgeClass-1];
+         END;
+END;
+
+
+PROCEDURE Get_Next( VAR NS:SVEC; CS:SVEC;
+                                              Coeffs:CVEC; time:LONGINT );
+VAR TotW,AdW,NA,WA,Theta,gamma:DOUBLE;  i:INTEGER;
+BEGIN Theta:=Coeffs[1]; 
+      TotW:=0.0; AdW:=0.0;
+      FOR i:=1 TO NoofAgeClass DO
+        BEGIN NA:=CS[i]; WA:=CS[i+NoofAgeClass];
+              TotW:=TotW+NA*WA;
+              IF i>= m THEN AdW:=AdW+NA*WA;
+        END;
+      gamma:=1+Theta/TotW; 
+      NS[1]:=(Theta/TotW)*(AdW/epsilon/wR);
+      NS[1+NoofAgeClass]:=wR;  
+      FOR i:=2 TO NoofAgeClass
+      DO BEGIN NS[i]:=Xi0*CS[i-1];
+               IF i<m THEN NS[i+NoofAgeClass]:=gamma*CS[i+NoofAgeClass-1]
+                      ELSE NS[i+NoofAgeClass]:=CS[i+NoofAgeClass-1];
+         END;
+
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC;
+                                               Coeff:CVEC; time:LONGINT );
+VAR i:INTEGER; Tp:DOUBLE;
+BEGIN Tp:=0.0;
+      FOR i:=1 to NoofAgeClass DO Tp:=Tp+CS[i];
+      WITH memo 
+      DO BEGIN opt[1]:=Tp;     plt[1]:=Tp;
+               opt[2]:=CS[1];  plt[2]:=CS[1];
+         END; 
+END;

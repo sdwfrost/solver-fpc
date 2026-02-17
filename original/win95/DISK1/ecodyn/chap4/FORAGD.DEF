@@ -1,0 +1,38 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                  FORAGD.DEF                          *}
+{*                                                                      *}
+{*              SOLVER definition file for Holling Disc model           *}
+{*                                                                      *}
+{************************************************************************}
+
+
+
+PROCEDURE Get_History( VAR History:HVEC; Coeffs:CVEC; time:DOUBLE );
+BEGIN
+END;
+
+
+
+PROCEDURE Get_Initial_State( VAR I_S:SVEC; Coeffs:CVEC );
+BEGIN I_S[1]:=1;
+END;
+
+
+
+PROCEDURE Get_Gradient(VAR G:SVEC; S:SVEC; C:CVEC; t:DOUBLE );
+var Ns,NStar,dNsdt,f:double;
+
+BEGIN Ns:=S[1]; f:=C[1];
+      NStar:=N/(1+tau*Vs*f);
+      dNsdt:=-(1/tau + Vs*f)*(Ns-NStar);
+      G[1]:=dNsdt;
+END;
+
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CS:SVEC; C:CVEC; t:DOUBLE );
+BEGIN with memo
+      do begin opt[1]:=CS[1]; plt[1]:=CS[1]; his[1]:=0.0;
+         end;
+END;

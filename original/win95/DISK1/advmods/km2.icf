@@ -1,0 +1,36 @@
+{************************************************************************}
+{*                                                                      *}
+{*                               K_M2.ICF                               *}
+{*                                                                      *}
+{*  ITERATOR definition for the Kooijman-Metz Daphnia Population Model  *}
+{*  with age-independent and density dependent mortality.               *}
+{*                                                                      *}
+{*  The constants Lr...Nzero represent the fixed parameters and the     *}
+{*  two adjustable coefficients are the food supply rate, and the       *}
+{*  rate of increase of survival with F/(F+Fh). The max value of        *}
+{*  survival is S0.                                                     *}
+{*                                                                      *}
+{************************************************************************}
+
+
+CONST  DeltaA       = 1;                 {days}
+       NoAgeClass   = 80 DIV DeltaA;
+       NoofStaVar   = 2*NoAgeClass;
+       NoofHisVar   = 1;
+       NoofOptVar   = 3;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 2;                 {FoodSupplyRate, Xi}
+       RingBufLen   = 0;
+
+
+       Lr    =0.6;                       {mm     }
+       Lm    =1.5;                       {mm     }
+       Mu    =0.1;                       {per day}
+       Kappa =0.2;
+       Eps   =0.5;
+       Alpha =4.0;
+       Rho   =1.5;
+       S0    =0.96;
+       Nzero =0.02;
+
+

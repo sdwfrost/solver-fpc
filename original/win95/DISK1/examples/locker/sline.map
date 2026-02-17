@@ -1,0 +1,52 @@
+{************************************************************************}
+{*                                                                      *}
+{*                               sline.map                              *}
+{*                                                                      *}
+{************************************************************************}
+{************************************************************************}
+{*                                                                      *}
+{*     Map definition file for system with monotonic single line        *}
+{*     interphase map                                                   *}
+{*                                                                      *}
+{* Author: WSCG                                    Last Update:25/3/93  *}
+{************************************************************************}
+
+CONST PointsPerScan = 500;
+      NoOfCoeffs    = 3;             {alpha,beta,slope}
+      alpha=1; beta=2; power=3; 
+    
+
+TYPE CfVec = ARRAY[1..NoOfCoeffs] OF DOUBLE;
+     
+
+
+FUNCTION Theta2( t1:DOUBLE; C:CfVec):DOUBLE;
+VAR t2:DOUBLE;
+BEGIN t2:=C[3]*t1;
+      IF t2>1.0 THEN t2:=1.0;
+      Theta2:=t2;
+END;
+
+
+FUNCTION Theta1( t2:DOUBLE; C:CfVec):DOUBLE;
+VAR t1:DOUBLE;
+BEGIN t1:=t2/C[3];
+      IF t1>1.0 THEN t1:=0.0;
+      Theta1:=t1; 
+END;
+
+
+
+
+
+FUNCTION Next( Now:DOUBLE; C:CfVec ):DOUBLE;
+
+VAR Tp1,Tp2,Te1,Te2:DOUBLE;
+
+BEGIN Tp1:=ModOne(Now+C[alpha]);
+      Tp2:=Theta2(Tp1,C);
+      Te2:=ModOne(Tp2+C[beta]);
+      Te1:=Theta1(Te2,C);
+      Next:=Te1;
+END;
+

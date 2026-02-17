@@ -1,0 +1,34 @@
+{****************************************************************************}
+{*                                                                          *}
+{*                                STREAM1.CON                               *}
+{*                                                                          *}
+{* SOLVER constant file for two-level constant production foodchain         *}
+{* with linear functional response & herbivore immigration.                 *}
+{*                                                                          *}
+{* State Variables:  S[1] <--> P (Plant biomass)                            *}
+{*                   S[2] <--> H (Herbivore biomass)                        *}
+{*                                                                          *}
+{* Parameters: C[1] <--- Phi (primary production rate)                      *}
+{*             C[2] <--- I   (Immigration)                                  *}
+{*             C[3] <--- dp plant per-capita mortality rate                 *}
+{*             C[4] <--- ah herbivore uptake rate                           *}
+{*                                                                          *}
+{* Constants: eo (1.0) =  Constants governing relationship between          *}
+{*            beta (0.1)  per capita loss of herbivores & plant density     *}
+{*                                                                          *}
+{****************************************************************************}
+
+
+
+CONST  NoofStaVar   = 2;
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 4;
+       RingBufLen   = 0;
+
+
+       eo=1.0;   beta=0.1;
+
+     
+       

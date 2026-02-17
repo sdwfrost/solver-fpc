@@ -1,0 +1,185 @@
+{***************************************************************************}
+{*                                                                         *}
+{*                               PlotLib.def                               *}
+{*                                                                         *}
+{*          Header file for SUN Pascal Graph Plotting Module               *}
+{*                                                                         *}
+{*   Author: WSC Gurney                        Last Revision: 21/09/95     *}
+{*                                                                         *}
+{***************************************************************************}
+
+
+{***************************************************************************}
+{*                              DEPENDENCIES                               *}
+{***************************************************************************}
+#ifndef WinLib_def
+#include "WinLib.def"
+#endif
+
+#ifndef PlotLib_def
+
+{***************************************************************************}
+{*                                                                         *}
+{*                 EXPORTED CONSTANT AND TYPE DEFININTIONS                 *}
+{*                                                                         *}
+{***************************************************************************}
+{*                                                                         *}
+{*    DataPoint   - Single Real World Data Point                           *}
+{*    DataList    - Information Record for a group of real world data      *}
+{*                  points. NoOfValues specifies the current size of the   *}
+{*                  group. ListPtr points to the array containing the data *}
+{*    ScreenPoint - Pair of integers specifying a point on the screen      *}
+{*    PointList   - Information record for a group of screen points.       *}
+{*                  NoOfPoints specifies the current size of the group     *}
+{*                  ListPtr points to the array containing the data        *}
+{*    PlotInfo    - Information Record to support a single X-Y data plot   *}
+{*                  The behaviour of the frame drawing routine DrawFrame   *}
+{*                  is controlled by SuppressXScale, SuppressYScale, and   *}
+{*                  DoubleSizeTitles which effect the scale and axis marks *}
+{*                  and default to FALSE, FALSE, TRUE.                     *}
+{*    MarkType    - Point marker specifier for MarkAt and MarkPoints       *}
+{***************************************************************************}
+
+CONST MaxPoints   = 4000;
+      TitleFontName = 'TITLEFONT';
+
+TYPE DataPoint    = RECORD X,Y:DOUBLE END;
+     DataPointArr = ARRAY[1..MaxPoints] OF DataPoint;
+     DataList     = RECORD NoOfValues:INTEGER; ListPtr:^DataPointArr END;
+     ScreenPoint  = RECORD across,down:INTEGER END;
+     ScrnPointArr = ARRAY[1..MaxPoints] OF ScreenPoint;
+     PointList    = RECORD NoOfPoints:INTEGER; ListPtr:^ScrnPointArr END;
+     ScreenBox    = RECORD Top,Bottom,Left,Right:INTEGER END;
+     PlotInfo     = RECORD DataMinX,DataMaxX,DataMinY,DataMaxY : DOUBLE;
+			   PlotMinX,PlotMaxX,PlotMinY,PlotMaxY : DOUBLE;
+			   Frame,ViewPort                      : ScreenBox;
+			   TicksX,TicksY                       : INTEGER;
+			   LabMinX,LabMinY,LabIncX,LabIncY     : DOUBLE;
+			   PowerX,PowerY,Title,XLegnd,YLegnd   : STRING;
+			   ScaleX,ScaleY,OffsetX,OffsetY       : DOUBLE;
+                           SuppressXScale,SuppressYScale       : BOOLEAN;
+                           DoubleSizeTitle                     : BOOLEAN;
+                           PlotWinPtr                          : ^WinRec;
+                           TitleFontPtr                        : PTR;
+      		    END;
+      MarkType    = (Dot,Cross,Triangle,Square,OpenCircle,Diamond);
+
+
+{***************************************************************************}
+{*                                                                         *}
+{*                            FRAME DEFINITION                             *}
+{*                                                                         *}
+{***************************************************************************}
+{*                                                                         *}
+{*   DefineFrame - Determines screen coordinates of a box defined in       *}
+{*                 normalised units - width=desired width/screenwidth etc. *}
+{*                 sets appropriate coordinates into P                     *}
+{*   SetMainTitle- Set main title in plotinfo P to string 'T'              *}
+{*   SetXLegend  - Set X legend in plotinfo P to string 'Xl'               *}
+{*   SetYLegend  - Set Y legend in plotinfo P to string 'Yl'               *}
+{*   SetScales   - Set up scaling parameters for data defined by Xmin,Xmax *}
+{*                 Ymin,Ymax to be plotted into the frame currently held   *}
+{*                 in plotinfo P. Self evidently NOT to be called BEFORE a *}
+{*                 to DefineFrame                                          *}
+{*   DrawFrame   - Draw, scalemark and title the frame defined in P. MUST  *}
+{*                 be preceeded by calls to DefineFrame,SetScales,and the  *}
+{*                 title setting procedures. Calls SetforDrawing before    *}
+{*                 return                                                  *}
+{*   SetForDrawing Set the current viewport to coincide with the frame     *}
+{*                 defined in P. MUST do this for curve drawing to work    *}
+{*                 since drawing and clipping are both viewport relative   *}
+{*                                                                         *}
+{***************************************************************************}
+
+
+PROCEDURE DefineFrame(Height,Width,LowerMarg,LeftMarg:DOUBLE;
+                         VAR Win:VOLATILE WinRec; VAR P:PlotInfo);  EXTERNAL;
+PROCEDURE SetScales( MinX,MaxX,MinY,MaxY:DOUBLE; 
+                                                  VAR P:PlotInfo);  EXTERNAL;
+PROCEDURE SetMainTitle( T:STRING; VAR P:PlotInfo );                 EXTERNAL;
+PROCEDURE SetXLegend( Xl:STRING; VAR P:PlotInfo );                  EXTERNAL;
+PROCEDURE SetYLegend( Yl:STRING; VAR P:PlotInfo );                  EXTERNAL;
+PROCEDURE SetForDrawing( VAR P:PlotInfo );                          EXTERNAL;
+PROCEDURE DrawFrame( VAR P:PlotInfo );                              EXTERNAL;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{***************************************************************************}
+{*                                                                         *}
+{*                          HANDLING REAL WORLD DATA                       *}
+{*                                                                         *}
+{***************************************************************************}
+{*                                                                         *}
+{*   ListMap - Scale the data described by 'I' so as to enable it to be    *}
+{*             plotted in the frame described in P. Write the resulting    *}
+{*             screen coordinates into the pointlist described by 'O'      *}
+{*                                                                         *}
+{***************************************************************************}
+
+
+
+PROCEDURE ListMap(VAR I:DataList; VAR O:PointList; VAR P:PlotInfo );EXTERNAL;
+
+
+{***************************************************************************}
+{*                                                                         *}
+{*                      MARKING POINTS ON GRAPHS                           *}
+{*                                                                         *}
+{***************************************************************************}
+{*                                                                         *}
+{*   MarkAt     - Places mark of type M at X,Y                             *}
+{*   MarkPoints - Marks set of points described by PntList with mark M     *}
+{*                                                                         *}
+{***************************************************************************}
+
+PROCEDURE MarkAt( VAR W:WinRec; X,Y:INTEGER;  M:MarkType );         EXTERNAL;
+PROCEDURE MarkPnts( VAR W:WinRec; P:PointList; M:MarkType );        EXTERNAL;
+
+
+{**************************************************************************}
+{*                                                                        *}
+{*                      DRAWING LINES ON GRAPHS                           *}
+{*                                                                        *}
+{**************************************************************************}
+{*                                                                        *}
+{*   Use the Procedures provided by the Winlib Module                     *}
+{*                                                                        *}
+{**************************************************************************}
+
+
+
+
+
+{**************************************************************************}
+{*                      Set double inclusion flag                         *}
+{**************************************************************************}
+
+#define PlotLib_def
+
+#endif

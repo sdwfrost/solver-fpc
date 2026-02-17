@@ -1,0 +1,25 @@
+{************************************************************************}
+{**                                                                    **}
+{**                           FOREQ1.CON                               **}
+{**                                                                    **}
+{**  SOLVER definition file for Holling Disc Equation at equuilibrium  **}
+{**                                                                    **}
+{**                      Pstar=1/(1+TauE*Vs*F)                         **}
+{**                                                                    **}
+{**   The model has two variable parameters TauE=C[1] and Vs=C[2].     **}
+{**   The Food abundance, F, is set equal to time as an articfice      **}
+{**   for easy generation of functional response curves                **}
+{**                                                                    **}
+{**  Author WSC Gurney                         Last Update: 20/2/95    **}
+{************************************************************************}
+
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;
+
+

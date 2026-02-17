@@ -1,0 +1,107 @@
+#!/bin/csh -f   
+#############################################################################
+#                                                                           #
+#                                   CONT                                    #
+#                                                                           #
+#        Prepare, compile, link and go macro for CONTOUR on SUN X11         #
+#                                                                           #
+#   Author: WSC Gurney                               Last Update:17/11/95   #
+#                                                    Path Update:13/6/94    #
+#                                                                           #
+#############################################################################
+#
+unalias cp
+unalias rm
+#
+if $?SOLVERPATH then
+  set MP=$SOLVERPATH'/modules'
+  set SP=$SOLVERPATH'/toolsrc'
+else
+  set MP='SYS_MODULES_PATH'
+  set SP='SYS_TOOLSRC_PATH'
+endif
+#
+set X11LIBDIR='SYS_X11_LIBDIR'
+#
+set ARCH=`uname -s`.`uname -r`
+switch ("$ARCH")
+       case "SunOS.5*":
+              set PCOPTS='-C -w'
+	      set LIBS='-lnsl -lsocket'
+              breaksw
+       case "SunOS*":
+              set PCOPTS='-C -w'
+	      set LIBS=''
+              breaksw
+       case "OSF1*":
+              set PCOPTS='-C all -nowarn'
+	      set LIBS=''
+              breaksw
+       default:
+              echo "$0 : architecture not supported, stop."
+              exit 1
+              breaksw
+endsw
+#
+set nofind=0
+set reason='no problem specified'
+#
+echo '  '; echo '  ';
+#
+if ( $#argv == 0 ) then
+   echo 'CONT SYS_SOLVER_VER --- Useage: cont <problem name> '
+   echo '  '; echo '  '
+   set nofind=1
+else
+   echo 'CONT SYS_SOLVER_VER'
+endif
+#
+#
+if ( $nofind == 0 ) then
+   set reason='no problem definition'
+   echo '  '; echo 'Set-up: copying - '$1'.cdf ----> contour.def'
+   cp $1.cdf contour.def
+   set nofind=$status
+endif
+#
+#
+if ( $nofind == 0 ) then
+   set reason='cant find contour prog file'
+   echo '                - '$SP'/contour.p----> contour.p'
+   cp $SP/contour.p contour.p
+   set nofind=$status
+endif
+#
+#
+#
+if ( $nofind == 0 ) then
+   set reason='compiler errors'; 
+   echo '  '; echo 'Compiling........'; echo '  '
+   pc $PCOPTS -I$MP -I$SP -L$MP contour.p -o $1.contour -lsolv $LIBS $X11LIBDIR -lX11
+   set nofind=$status
+endif
+#
+#
+#
+#
+#
+#
+#
+#
+if ( $nofind != 0 ) then
+   echo '  '; echo 'Terminating: '$reason; echo '  '
+else
+   echo '  '; echo 'Compile and Link OK.'; echo '  '
+   echo 'Clean-up: removing - contour.def';
+   rm contour.def
+   echo '                   - contour.p'
+   rm contour.p
+   echo '  '; echo '  '; echo 'Launching '$1'.contour'; echo '  '; echo '  ';
+   $1.contour
+endif
+#
+
+
+
+unset MP,SP,nofind,reason,ARCH,PCOPTS
+

@@ -1,0 +1,34 @@
+{************************************************************************}
+{*                                                                      *}
+{*                                  LINDDE.CON                          *}
+{*                                                                      *}
+{*               SOLVER constant file for simple linear delay           *}
+{*                  differential equation model                         *}
+{*                                                                      *}
+{* State Variables : S[1] <--- N   Number of individuals                *}
+{*                                                                      *}
+{* Coefficients    : C[1] <--- tau  Time delay                          *}
+{*                                                                      *}
+{* Outputs(file)   : opt[1]<-- N                                        *}
+{*        (screen) : plt[1]<-- N                                        *}
+{*                                                                      *}
+{* Constants       : beta  (5)   Birth rate                             *}
+{*                   Sm     (1)   Proportion surviving to maturity      *}
+{*                   delta  (4)    Death rate                           *}
+{*                                                                      *}
+{* Notes           : Do not run for too long else numbers get too large *}
+{*                    due to exponential growth - t=50 is okay, with    *}
+{*                     tmin=0.01 & tout=0.01                            *}
+{************************************************************************}
+
+CONST  NoofStaVar   = 1;
+       NoofHisVar   = 1;
+       NoofOptVar   = 1;
+       NoofPltVar   = 1;
+       NoofCoeffs   = 1;
+       RingBufLen   = 10000;
+
+
+       beta     =5;
+       Sm       =1;
+       delta    =4;

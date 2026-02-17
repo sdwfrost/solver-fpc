@@ -1,0 +1,45 @@
+{*****************************************************************************}
+{*                                                                           *}
+{*                               SOLVINT.RK4                                 *}
+{*                                                                           *}
+{*****************************************************************************}
+{*                                                                           *}
+{*     Fourth order Runge-Kutta integration alogorithm for SOLVER Rev 4+     *}
+{*        Signals time inc size and position of current gradient             *}
+{*        evaluation within time inc. via global record CurIncInfo.          *}
+{*                                                                           *}
+{*      COPY to  SOLVINT.SLV to force inclusion in next SOLVER compile       *}
+{*                                                                           *}
+{*****************************************************************************}
+
+
+CONST method = 'Runge Kutta 4';
+
+
+PROCEDURE GET_AVERAGE_GRAD( VAR G,S:SVEC; t,dt:DOUBLE; C:CVEC );
+
+CONST        twosix = 0.3333333333333333; onesix = 0.1666666666666667;
+
+VAR i,Vn :INTEGER; halfinc,fullinc :DOUBLE;
+    G1,G2,G3,G4,middle1,middle2,finish:SVEC;
+
+BEGIN CurIncInfo.TimeStep:=dt;
+      fullinc:=dt; halfinc:=0.5*fullinc;
+
+      CurIncInfo.EvalPnt:=IncStart;
+      Get_Gradient( G1,S,C,t );
+      FOR Vn:=1 TO NoofStaVar DO middle1[Vn]:=S[Vn]+G1[Vn]*halfinc;
+
+      CurIncInfo.EvalPnt:=IncCenter;
+      Get_Gradient( G2,middle1,C,t+halfinc );
+      FOR Vn:=1 TO NoofStaVar DO middle2[Vn]:=S[Vn]+G2[Vn]*halfinc;
+      Get_Gradient( G3,middle2,C,t+halfinc );
+      FOR Vn:=1 TO NoofStaVar DO finish[Vn]:=S[Vn]+G3[Vn]*fullinc;
+
+      CurIncInfo.EvalPnt:=IncEnd;
+      Get_Gradient( G4,finish,C,t+fullinc );
+
+      FOR i:=1 TO NoofStaVar DO
+      G[i]:=onesix*G1[i] + twosix*G2[i] + twosix*G3[i] + onesix*G4[i];
+END;
+

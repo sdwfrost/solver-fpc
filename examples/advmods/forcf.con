@@ -1,0 +1,23 @@
+{************************************************************************}
+{**                                                                    **}
+{**                            FORCF.CON                               **}
+{**                                                                    **}
+{**       SOLVER constant file for Holling disc equation model         **}
+{**                  dp/dt = (1/TauE)*(1-p)-F*Vs*p                     **}
+{**                                                                    **}
+{**   The model has one "fixed" parameter (Vs=1.0) and two variable    **}
+{**   parameters TauE=C[1] and F (Food abundance)=C[2]                 **}
+{**                                                                    **}
+{**    Author: WSC Gurney                       Last Update:15/2/95    **}
+{**                                                                    **}
+{************************************************************************}
+
+
+CONST  NoofStaVar   = 1;     
+       NoofHisVar   = 1;
+       NoofOptVar   = 2;
+       NoofPltVar   = 2;
+       NoofCoeffs   = 2;
+       RingBufLen   = 0;
+
+

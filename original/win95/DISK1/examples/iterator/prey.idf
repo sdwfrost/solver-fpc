@@ -1,0 +1,50 @@
+{************************************************************************}
+{*                             PREY.IDF                                 *}
+{*                                                                      *}
+{*              Evans mutal interference of predators model             *}
+{*                                                                      *}
+{* Suitable const  Q=0.6  Lambda=0.9  M=1.1                             *}
+{*                 Nint=1000    Pint=10                                 *}
+{************************************************************************}
+
+Const N=1;      {Prey}
+      P=2;      {Predator}
+      Q=1;
+      Lambda=2; {prey rate of increase per generation}
+      M=3;      {interference constant}
+
+PROCEDURE Get_History( VAR History:HVEC; Coeff:CVEC; time:LONGINT );
+BEGIN
+END;
+
+PROCEDURE Get_Initial_State( VAR Initial_State:SVEC; Coeff:CVEC );
+BEGIN
+END;
+
+PROCEDURE Get_Next( VAR NextValue:SVEC; CurState:SVEC; Coeffs:CVEC; time:LONGINT );
+
+VAR SearchEff:DOUBLE;
+
+
+FUNCTION a:DOUBLE;  {searching efficiency}
+BEGIN a := -Coeffs[Q]*Power(Curstate[P],1-Coeffs[M]);
+END;
+
+BEGIN SearchEff:=a;
+      NextValue[N] := Coeffs[Lambda] * CurState[N] * exp(SearchEff); 
+      NextValue[P] := Curstate[N] * ( 1.0 - exp(SearchEff) );
+END;
+
+
+PROCEDURE Get_Memo( VAR memo:MPAD; CurState:SVEC;
+                                               Coeff:CVEC; time:LONGINT );
+
+BEGIN WITH Memo 
+      DO BEGIN plt[1]:=CurState[N];
+               plt[2]:=CurState[P];
+               opt[1]:=Round(CurState[N]);
+               opt[2]:=Round(CurState[P]);
+               IF opt[1]<>0 
+               THEN opt[3]:=opt[2]/opt[1]
+         END; 
+END;
